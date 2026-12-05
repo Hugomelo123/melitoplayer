@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "0.8.0",
+  "versionCode": 8,
+  "versionName": "0.8.1",
   "url": "https://raw.githubusercontent.com/Hugomelo123/melitoplayer/main/melitoplayer.apk",
-  "notes": "Som Dolby/DTS por software (FFmpeg), arranque mais rapido, catch-up, e correcoes de estabilidade."
+  "notes": "Sem lista abre no ecra do QR/criar lista, som no arranque, e correcoes."
 }
