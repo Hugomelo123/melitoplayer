@@ -1,6 +1,6 @@
 {
-  "versionCode": 10,
-  "versionName": "0.8.3",
+  "versionCode": 11,
+  "versionName": "0.8.4",
   "url": "https://raw.githubusercontent.com/Hugomelo123/melitoplayer/main/melitoplayer.apk",
-  "notes": "Mostra a resolucao (1080p/4K) no direto, filmes e series. Menu de audio e legendas agora navega bem no comando. Erros ao abrir a lista mais claros, com botao Tentar de novo."
+  "notes": "Filmes e series: a seta para baixo deixa de trocar o formato sem querer. O formato (Original/Zoom/Esticar) passa a estar no menu de opcoes, ao lado de audio e legendas. Setas cima/baixo abrem as opcoes."
 }
