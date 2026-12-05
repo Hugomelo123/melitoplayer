@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "0.8.2",
+  "versionCode": 10,
+  "versionName": "0.8.3",
   "url": "https://raw.githubusercontent.com/Hugomelo123/melitoplayer/main/melitoplayer.apk",
-  "notes": "Arranque de canais mais rapido, dica de catch-up, fecho das mensagens, e auto-update pelo GitHub."
+  "notes": "Mostra a resolucao (1080p/4K) no direto, filmes e series. Menu de audio e legendas agora navega bem no comando. Erros ao abrir a lista mais claros, com botao Tentar de novo."
 }
