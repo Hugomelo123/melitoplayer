@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "0.8.1",
+  "versionCode": 9,
+  "versionName": "0.8.2",
   "url": "https://raw.githubusercontent.com/Hugomelo123/melitoplayer/main/melitoplayer.apk",
-  "notes": "Sem lista abre no ecra do QR/criar lista, som no arranque, e correcoes."
+  "notes": "Arranque de canais mais rapido, dica de catch-up, fecho das mensagens, e auto-update pelo GitHub."
 }
