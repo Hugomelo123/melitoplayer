@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MelitoPlayer · Painel Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#060A16; --surface:rgba(14,21,43,.72); --surface2:rgba(255,255,255,.055); --graphite:rgba(255,255,255,.09);
+    --line:rgba(255,255,255,.10); --line2:rgba(255,255,255,.20);
+    --linen:#F8FAFC; --sand:#94A3B8; --muted:#64748B;
+    --honey:#9333EA; --honey2:#00D2FF;
+    --ok:#34D399; --warn:#FF8A00; --bad:#FF2A5F; --radius:16px;
+    --grad:linear-gradient(135deg,#9333EA 0%,#00D2FF 36%,#FF8A00 72%,#FF2A5F 100%);
+    --cta:linear-gradient(135deg,#9333EA 0%,#FF2A5F 52%,#FF8A00 100%);
+    --shadow:0 18px 46px -16px rgba(0,0,0,.7);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background-color:var(--night); color:var(--linen);
+    font-family:'Plus Jakarta Sans',system-ui,sans-serif; font-size:15px; line-height:1.5; min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 8% 10%, rgba(0,210,255,.12) 0%, transparent 42%),
+      radial-gradient(circle at 94% 14%, rgba(147,51,234,.16) 0%, transparent 46%),
+      radial-gradient(circle at 80% 60%, rgba(255,138,0,.07) 0%, transparent 42%);
+    background-attachment:fixed;
+  }
+  a{color:var(--honey2)}
+  h1,h2,h3,h4,.disp{font-family:'Outfit',sans-serif; letter-spacing:-.02em}
+
+  .shell{display:grid; grid-template-columns:248px 1fr; min-height:100vh}
+  .side{border-right:1px solid var(--line); padding:22px 16px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh; background:rgba(6,10,22,.6); backdrop-filter:blur(14px)}
+  .brand{display:flex; align-items:center; gap:11px; padding:4px 8px 18px}
+  .mark{width:38px;height:38px;border-radius:11px; display:grid; place-items:center; font-family:'Outfit'; font-weight:900; font-size:20px; color:#fff; background:var(--grad); box-shadow:0 6px 20px rgba(147,51,234,.5)}
+  .word{font-family:'Outfit'; font-weight:800; letter-spacing:-.01em; font-size:19px}
+  .word .a{background:linear-gradient(90deg,#FF8A00,#FF2A5F 42%,#2563EB 72%,#00D2FF);-webkit-background-clip:text; background-clip:text; color:transparent}
+  .nav{display:flex; flex-direction:column; gap:4px; margin-top:4px}
+  .nav button{display:flex; align-items:center; gap:11px; width:100%; text-align:left; background:transparent; border:none; color:var(--sand); font:inherit; font-weight:600; font-size:15px; padding:11px 13px; border-radius:12px; cursor:pointer; transition:background .14s,color .14s}
+  .nav button:hover{background:var(--surface2); color:var(--linen)}
+  .nav button[aria-selected="true"]{background:var(--cta); color:#fff; font-weight:700; box-shadow:0 10px 26px -8px rgba(255,42,95,.5)}
+  .nav .ic{width:18px; text-align:center; opacity:.95}
+  .side .foot{margin-top:auto; display:flex; flex-direction:column; gap:8px; padding-top:12px; border-top:1px solid var(--line)}
+  .side .foot .k{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--sand); padding:2px 8px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--bad)} .dot.on{background:var(--ok); box-shadow:0 0 0 3px rgba(52,211,153,.2)}
+  .side .foot button{background:transparent; border:1px solid var(--line); color:var(--linen); border-radius:11px; padding:9px 12px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:border-color .14s}
+  .side .foot button:hover{border-color:var(--line2)}
+  .demoTag{display:inline-block; font-size:11px; font-weight:700; color:#fff; background:var(--honey); border-radius:7px; padding:2px 7px; margin-left:6px}
+
+  .content{padding:30px 38px 90px; max-width:1040px}
+  .head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:4px}
+  h1{font-weight:800; font-size:30px; margin:0}
+  .sub{color:var(--sand); margin:4px 0 22px}
+
+  .card{background:var(--surface); backdrop-filter:blur(16px); border:1px solid var(--line); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow)}
+  .card + .card{margin-top:14px}
+  label{display:block; font-size:12px; color:var(--muted); margin:0 0 5px; font-weight:600; letter-spacing:.2px}
+  input,select,textarea{width:100%; background:rgba(0,0,0,.45); border:1px solid var(--line); color:var(--linen); border-radius:12px; padding:11px 13px; font:inherit; font-size:14px; transition:border-color .14s}
+  input:focus,select:focus,textarea:focus{outline:none; border-color:var(--honey2)}
+  textarea{resize:vertical; min-height:76px}
+  .row{display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end}
+  .field{flex:1 1 180px; min-width:150px} .field.sm{flex:0 0 130px}
+  button.btn{border:none; border-radius:999px; padding:11px 18px; font:inherit; font-size:14px; font-weight:700; cursor:pointer; background:var(--cta); color:#fff; white-space:nowrap; transition:filter .14s,transform .1s; font-family:'Outfit'}
+  button.btn:hover{filter:brightness(1.1)} button.btn:active{transform:scale(.97)}
+  button.btn.ghost{background:rgba(255,255,255,.07); color:var(--linen); border:1px solid var(--line2)}
+  button.btn.ghost:hover{background:rgba(255,255,255,.13); filter:none}
+  button.btn.bad{background:rgba(255,42,95,.14); color:var(--bad); border:1px solid rgba(255,42,95,.4)}
+  button.btn.sm2{padding:9px 14px; font-size:13px}
+  .muted{color:var(--muted)}
+
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(158px,1fr)); gap:12px; margin-bottom:16px}
+  .stat{position:relative; background:var(--surface); backdrop-filter:blur(16px); border:1px solid var(--line); border-radius:var(--radius); padding:17px; cursor:pointer; transition:border-color .16s, transform .16s}
+  .stat:hover,.stat:focus{border-color:var(--honey2); transform:translateY(-2px); outline:none}
+  .stat .n{font-family:'Outfit'; font-size:34px; font-weight:800; line-height:1}
+  .stat .l{color:var(--sand); font-size:13px; margin-top:6px}
+  .stat .ic{position:absolute; top:14px; right:14px; width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:16px;background:rgba(147,51,234,.18)}
+  .stat.hero{background:linear-gradient(135deg,rgba(147,51,234,.3),rgba(255,42,95,.14)); border-color:transparent; box-shadow:inset 0 0 0 1.5px rgba(147,51,234,.55), 0 16px 40px -16px rgba(147,51,234,.5)}
+  .dash{display:grid; grid-template-columns:1.5fr 1fr; gap:14px; margin:14px 0}
+  @media (max-width:820px){ .dash{grid-template-columns:1fr} }
+  .panelcard{background:var(--surface); backdrop-filter:blur(16px); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin-bottom:14px; box-shadow:var(--shadow)}
+  .donutwrap{display:flex; align-items:center; gap:20px; flex-wrap:wrap}
+  .legend{display:flex; flex-direction:column; gap:9px; flex:1; min-width:140px}
+  .legend .it{display:flex; align-items:center; justify-content:space-between; font-size:13px; color:var(--sand)}
+  .legend .it b{color:var(--linen)}
+  .dotc{width:10px;height:10px;border-radius:50%; display:inline-block; margin-right:8px; vertical-align:middle}
+  .bars{display:flex; flex-direction:column; gap:12px}
+  .bar{display:grid; grid-template-columns:86px 1fr 34px; align-items:center; gap:10px; font-size:13px; color:var(--sand)}
+  .bar .track{height:8px; background:var(--graphite); border-radius:999px; overflow:hidden}
+  .bar .fill{height:100%; border-radius:999px}
+  .bar b{color:var(--linen); text-align:right}
+
+  .actions{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:6px}
+  .act{text-align:left; background:var(--surface); backdrop-filter:blur(16px); border:1px solid var(--line); border-radius:var(--radius); padding:16px; cursor:pointer; transition:border-color .16s, transform .16s}
+  .act:hover{border-color:var(--honey2); transform:translateY(-2px)}
+  .act .t{font-weight:700; font-size:15px; font-family:'Outfit'} .act .d{color:var(--sand); font-size:13px; margin-top:4px}
+
+  .toolbar{display:flex; gap:10px; align-items:center; margin-bottom:14px; flex-wrap:wrap}
+  .toolbar .search{flex:1 1 220px; min-width:180px}
+  .chips{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .chip{border:1px solid var(--line); background:transparent; color:var(--sand); border-radius:999px; padding:7px 15px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; transition:border-color .14s}
+  .chip:hover{border-color:var(--line2)}
+  .chip[aria-selected="true"]{background:var(--graphite); color:var(--linen); border-color:transparent}
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  thead th{text-align:left; padding:10px; color:var(--muted); font-weight:600; font-size:12px; border-bottom:1px solid var(--line); user-select:none}
+  thead th.sortable{cursor:pointer} thead th.sortable:hover{color:var(--sand)}
+  thead th .ca{opacity:.7; font-size:10px}
+  tbody tr{cursor:pointer} tbody tr:hover{background:var(--surface2)}
+  tbody td{padding:11px 10px; border-bottom:1px solid var(--line)}
+  .code{font-variant-numeric:tabular-nums; letter-spacing:.3px; font-family:'Outfit'}
+  .pill{display:inline-block; padding:3px 11px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap}
+  .pill.ok{background:rgba(52,211,153,.15); color:var(--ok)} .pill.warn{background:rgba(255,138,0,.16); color:var(--warn)}
+  .pill.bad{background:rgba(255,42,95,.16); color:var(--bad)} .pill.dim{background:rgba(148,163,184,.16); color:var(--sand)}
+  .seen{font-size:12px; color:var(--muted)} .seen .on{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:middle}
+  .pager{display:flex; justify-content:center; padding:14px 0 2px}
+  h3{font-weight:700; font-size:18px; margin:0 0 12px}
+  h4{font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); margin:18px 0 8px; font-family:'Plus Jakarta Sans'; font-weight:700}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px 22px}
+  .kv{display:flex; justify-content:space-between; gap:14px; padding:7px 0; border-bottom:1px solid var(--line)}
+  .kv:last-child{border-bottom:none} .kv .k{color:var(--muted); font-size:13px} .kv .v{color:var(--linen); font-size:14px; text-align:right}
+
+  .overlay{position:fixed; inset:0; background:rgba(0,0,0,.72); display:none; align-items:flex-start; justify-content:center; padding:40px 16px; overflow:auto; z-index:40; backdrop-filter:blur(4px)}
+  .overlay.show{display:flex}
+  .modal{width:100%; max-width:660px; background:#0B1124; border:1px solid var(--line2); border-radius:20px; padding:24px; box-shadow:var(--shadow)}
+  .modal.sm{max-width:430px}
+  .modal .x{float:right; background:transparent; border:none; color:var(--sand); font-size:20px; cursor:pointer}
+  .stack{display:flex; flex-direction:column; gap:12px}
+
+  .toast{position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#0B1124; border:1px solid var(--line2); color:var(--linen); padding:12px 17px; border-radius:14px; font-size:14px; font-weight:600; opacity:0; transition:opacity .2s; pointer-events:none; max-width:90vw; z-index:70; box-shadow:var(--shadow)}
+  .toast.show{opacity:1} .toast.err{border-color:rgba(255,42,95,.5); color:var(--bad)}
+  .hint{font-size:12px; color:var(--muted); margin-top:6px}
+  .hide{display:none}
+  .banner{background:rgba(255,138,0,.1); border:1px solid rgba(255,138,0,.3); color:var(--warn); border-radius:14px; padding:12px 14px; font-size:13px; margin-bottom:18px}
+  .empty{color:var(--muted); padding:26px 0; text-align:center}
+  .err{color:var(--bad); padding:18px 0}
+  .msgrow{padding:12px 0; border-bottom:1px solid var(--line)}
+  .msgstats{display:flex; gap:16px; color:var(--sand); font-size:13px; margin-top:4px} .msgstats b{color:var(--linen)}
+
+  .sk{background:linear-gradient(90deg,var(--surface2) 25%,rgba(255,255,255,.1) 37%,var(--surface2) 63%); background-size:400% 100%; animation:sh 1.3s infinite; border-radius:10px}
+  @keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  .sk.n{height:30px;width:60%;margin-bottom:8px} .sk.l{height:13px;width:80%}
+  .skrow{height:42px; margin:8px 0}
+
+  .login{max-width:460px; margin:11vh auto; padding:0 20px}
+  .login .alt{margin-top:12px; text-align:center}
+  .login .alt a{cursor:pointer; font-size:13px}
+
+  @media (max-width:820px){
+    .shell{grid-template-columns:1fr}
+    .side{position:static; height:auto; flex-direction:row; align-items:center; flex-wrap:wrap; border-right:none; border-bottom:1px solid var(--line); padding:12px 14px; gap:10px}
+    .brand{padding:0 6px 0 0}
+    .nav{flex-direction:row; flex-wrap:wrap; gap:6px; margin:0}
+    .nav button{padding:8px 12px; font-size:14px}
+    .side .foot{margin:0 0 0 auto; flex-direction:row; border-top:none; padding-top:0}
+    .side .foot .k .lbl{display:none}
+    .content{padding:22px 18px 80px}
+    .hide-sm{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div class="login" id="loginView">
+  <div class="brand" style="padding-bottom:10px"><span class="mark">M</span><span class="word">MELITO<span class="a">PLAYER</span></span><span style="color:var(--sand);margin-left:6px">· Painel</span></div>
+  <div class="card">
+    <h3>Entrar</h3>
+    <label for="apiKey">Chave de administração (ADMIN_API_KEY)</label>
+    <input id="apiKey" type="password" placeholder="cola aqui a tua chave" autocomplete="off" />
+    <div class="hint">Fica guardada só neste navegador. Só é enviada para o teu servidor.</div>
+    <div id="loginErr" class="hint hide" style="margin-top:10px; color:var(--bad)"></div>
+    <div style="margin-top:14px"><button class="btn" id="saveKey">Entrar</button></div>
+    <div class="alt"><a id="demoLink">Ver exemplo (sem servidor) →</a></div>
+  </div>
+</div>
+
+<!-- App -->
+<div class="shell hide" id="appView">
+  <aside class="side">
+    <div class="brand"><span class="mark">M</span><span class="word">MELITO<span class="a">PLAYER</span></span><span class="demoTag hide" id="demoTag">exemplo</span></div>
+    <nav class="nav" id="nav">
+      <button data-view="ov" aria-selected="true"><span class="ic">◧</span> Visão geral</button>
+      <button data-view="tv" aria-selected="false"><span class="ic">▦</span> TVs</button>
+      <button data-view="msg" aria-selected="false"><span class="ic">✉</span> Mensagens</button>
+      <button data-view="rsl" aria-selected="false"><span class="ic">◆</span> Revendedores</button>
+    </nav>
+    <div class="foot">
+      <div class="k"><span class="dot on" id="keyDot"></span><span class="lbl" id="keyLbl">ligado</span></div>
+      <button id="refreshAll">Atualizar</button>
+      <button id="signOut">Sair</button>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div id="needsDeploy" class="banner hide">Para o painel falar com o servidor, publica primeiro o servidor e usa a tua <b>ADMIN_API_KEY</b> real.</div>
+
+    <section id="view_ov">
+      <div class="head"><h1>Visão geral</h1></div>
+      <p class="sub">Um relance de todas as TVs. Clica num cartão para ver a lista.</p>
+      <div class="stats" id="stats"></div>
+      <div class="dash">
+        <div class="panelcard"><h4>Composição das TVs</h4><div class="bars" id="bars"></div></div>
+        <div class="panelcard"><h4>Estados</h4><div class="donutwrap"><div id="donut"></div><div class="legend" id="donutLegend"></div></div></div>
+      </div>
+      <div class="panelcard"><h4>Últimas TVs</h4><div id="activity"></div></div>
+      <h4>Ações rápidas</h4>
+      <div class="actions">
+        <button class="act" id="aqUpdate"><div class="t">⬆︎ Pedir atualização da app</div><div class="d">Avisa as TVs com versão antiga, com QR para a loja.</div></button>
+        <button class="act" id="aqRenew"><div class="t">🔔 Lembrar renovação</div><div class="d">Mensagem às TVs cuja licença está a expirar.</div></button>
+        <button class="act" id="aqNew"><div class="t">✉ Nova mensagem</div><div class="d">Escreve uma mensagem para as TVs.</div></button>
+      </div>
+    </section>
+
+    <section id="view_tv" class="hide">
+      <div class="head"><h1>TVs</h1><span class="muted" id="tvCount"></span></div>
+      <p class="sub">Procura, filtra e ordena. Clica numa linha para abrir a ficha.</p>
+      <div class="toolbar">
+        <input class="search" id="search" placeholder="Procurar por código…" autocomplete="off" />
+        <button class="btn ghost sm2" id="exportCsv">Exportar CSV</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="card"><div id="devTableWrap"></div><div class="pager hide" id="pager"><button class="btn ghost sm2" id="loadMore">Carregar mais</button></div></div>
+    </section>
+
+    <section id="view_msg" class="hide">
+      <div class="head"><h1>Mensagens</h1><button class="btn" id="openCompose">+ Nova mensagem</button></div>
+      <p class="sub">Vê o que enviaste e as estatísticas. Para escrever, usa "Nova mensagem".</p>
+      <div class="card"><div id="msgList"></div></div>
+    </section>
+
+    <section id="view_rsl" class="hide">
+      <div class="head"><h1>Revendedores</h1><button class="btn" id="openRslNew">+ Novo revendedor</button></div>
+      <p class="sub">Cada revendedor tem a sua chave, créditos e clientes. 1 crédito = 1 ano · 2 créditos = vitalícia.</p>
+      <div class="stats" id="rslStats"></div>
+      <div class="card"><div id="rslTableWrap"></div></div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal: aparelho -->
+<div class="overlay" id="devOverlay"><div class="modal" id="devModal"></div></div>
+
+<!-- Modal: compor -->
+<div class="overlay" id="composeOverlay"><div class="modal">
+  <button class="x" onclick="closeCompose()">✕</button>
+  <h3>Nova mensagem</h3>
+  <div class="stack">
+    <div class="grid2">
+      <div><label for="mTitle">Título</label><input id="mTitle" maxlength="60" placeholder="ex.: Bem-vindo" /></div>
+      <div><label for="mStyle">Estilo</label><select id="mStyle"><option value="banner">Banner (barra discreta)</option><option value="dialog">Diálogo (janela, pode fechar)</option><option value="blocking">Bloqueio (obriga a agir)</option></select></div>
+    </div>
+    <div><label for="mBody">Texto</label><textarea id="mBody" maxlength="280" placeholder="até 280 caracteres"></textarea></div>
+    <div class="grid2">
+      <div><label for="mAudience">Para quem</label><select id="mAudience"><option value="all">Todos</option><option value="trial">Em teste</option><option value="paid">Pagantes</option><option value="expiring">A expirar</option><option value="inactive">Inativos</option><option value="outdated">Versão antiga</option><option value="device">Um aparelho</option></select></div>
+      <div id="wrapDevCode"><label for="mDevCode">Código (se "Um aparelho")</label><input id="mDevCode" placeholder="3F:AB:E9:..." /></div>
+    </div>
+    <div class="grid2">
+      <div id="wrapMinVer"><label for="mMinVer">Versão mínima (se "Versão antiga")</label><input id="mMinVer" placeholder="ex.: 1.1.0" /></div>
+      <div id="wrapExp"><label for="mExpDays">Dias para expirar (se "A expirar")</label><input id="mExpDays" type="number" min="1" max="60" placeholder="ex.: 7" /></div>
+    </div>
+    <div class="grid2">
+      <div><label for="mQr">Link do QR (opcional, https://)</label><input id="mQr" placeholder="https://..." /></div>
+      <div><label for="mQrLabel">Texto do QR (opcional)</label><input id="mQrLabel" maxlength="40" placeholder="ex.: Atualizar" /></div>
+    </div>
+    <div class="row">
+      <button class="btn" id="sendMsg">Enviar</button>
+      <button class="btn ghost" onclick="closeCompose()">Cancelar</button>
+      <span class="hint">Bloqueio só serve para "Versão antiga" ou "Um aparelho".</span>
+    </div>
+  </div>
+</div></div>
+
+<!-- Modal: confirmar -->
+<div class="overlay" id="confirmOverlay"><div class="modal sm">
+  <h3 id="confirmTitle">Confirmar</h3>
+  <p id="confirmText" class="muted" style="margin:0 0 16px"></p>
+  <div class="row"><button class="btn" id="confirmOk">Confirmar</button><button class="btn ghost" id="confirmCancel">Cancelar</button></div>
+</div></div>
+
+<!-- Modal: revendedor (ficha) -->
+<div class="overlay" id="rslOverlay"><div class="modal" id="rslModal"></div></div>
+
+<!-- Modal: novo revendedor -->
+<div class="overlay" id="rslNewOverlay"><div class="modal sm">
+  <button class="x" onclick="closeRslNew()">✕</button>
+  <h3>Novo revendedor</h3>
+  <div class="stack">
+    <div><label for="rnName">Nome</label><input id="rnName" maxlength="60" placeholder="ex.: Silva Reseller" /></div>
+    <div><label for="rnCode">Código (letras/números, 3–16)</label><input id="rnCode" maxlength="16" placeholder="ex.: SILVA26" style="text-transform:uppercase" /></div>
+    <div><label for="rnCredits">Créditos iniciais</label><input id="rnCredits" type="number" min="0" value="0" /></div>
+    <div class="row"><button class="btn" id="createRsl">Criar</button><button class="btn ghost" onclick="closeRslNew()">Cancelar</button></div>
+    <div class="hint">A chave de acesso é mostrada uma única vez a seguir — guarda-a para dar ao revendedor.</div>
+  </div>
+</div></div>
+
+<!-- Modal: chave do revendedor (uma vez) -->
+<div class="overlay" id="rslKeyOverlay"><div class="modal sm">
+  <h3>Revendedor criado ✓</h3>
+  <p class="muted" id="rkInfo" style="margin:0 0 12px"></p>
+  <label>Chave de acesso (copia agora — não volta a aparecer)</label>
+  <div class="code" id="rkKey" style="word-break:break-all; background:rgba(0,0,0,.45); border:1px solid var(--line2); border-radius:12px; padding:12px 13px; font-size:14px; margin-top:4px"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="rkCopy">Copiar chave</button><button class="btn ghost" onclick="closeRslKey()">Fechar</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BASE="https://kkbfofgcdrqbsmicjxnd.supabase.co/functions/v1";
+const KEY_STORE="melito_admin_key", VIEW_STORE="melito_admin_view";
+let apiKey=(localStorage.getItem(KEY_STORE)||"").trim();
+let DEMO=false;
+let curFilter="all", searchTimer=null;
+let rows=[], offset=0, hasMore=false, sortField="seen", sortDir=-1;
+const PAGE=25;
+
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FILTERS=[["all","Todas"],["paid","Pagantes"],["trial","Em teste"],["expiring","A expirar"],["inactive","Inativos"],["blocked","Bloqueadas"]];
+
+function toast(m,err){ const t=$("toast"); t.textContent=m; t.className="toast show"+(err?" err":""); setTimeout(()=>t.className="toast",3200); }
+function fmtDate(s){ if(!s) return "—"; const d=new Date(s); return isNaN(d)?esc(s):d.toLocaleString("pt-PT"); }
+function fmtAgo(s){ if(!s) return "nunca"; const d=new Date(s); if(isNaN(d)) return "—"; const m=Math.floor((Date.now()-d)/60000); if(m<1) return "agora"; if(m<60) return m+" min"; const h=Math.floor(m/60); if(h<24) return h+" h"; return Math.floor(h/24)+" d"; }
+function isOnline(s){ if(!s) return false; return (Date.now()-new Date(s))<86400000; }
+function money(c,cur){ if(c==null) return "—"; return (c/100).toFixed(2)+" "+(cur||"EUR").toUpperCase(); }
+
+/* styled confirm -> Promise<bool> */
+function confirmBox(text,title){
+  return new Promise(res=>{
+    $("confirmTitle").textContent=title||"Confirmar"; $("confirmText").textContent=text;
+    $("confirmOverlay").classList.add("show");
+    const done=(v)=>{ $("confirmOverlay").classList.remove("show"); $("confirmOk").onclick=null; $("confirmCancel").onclick=null; res(v); };
+    $("confirmOk").onclick=()=>done(true); $("confirmCancel").onclick=()=>done(false);
+  });
+}
+
+function showApp(on){
+  $("loginView").classList.toggle("hide",on);
+  $("appView").classList.toggle("hide",!on);
+  if(on){ const v=localStorage.getItem(VIEW_STORE)||"ov"; go(v); loadOverview(); loadMessages(); }
+}
+
+async function api(path,{method="GET",body}={}){
+  if(DEMO) return demo(path,method,body);
+  let res;
+  try{ res=await fetch(BASE+path,{method,headers:{"authorization":"Bearer "+apiKey,...(body?{"content-type":"application/json"}:{})},body:body?JSON.stringify(body):undefined}); }
+  catch(e){ $("needsDeploy").classList.remove("hide"); throw new Error("sem ligação ao servidor (CORS/rede) — publicaste o servidor?"); }
+  let data=null; try{ data=await res.json(); }catch{}
+  if(!res.ok){
+    if(res.status===401) throw new Error("chave recusada (401) — confirma a ADMIN_API_KEY");
+    throw new Error((data&&data.error)?data.error:("erro "+res.status));
+  }
+  return data;
+}
+
+/* ---- Login ---- */
+async function tryEnter(key){
+  $("loginErr").classList.add("hide");
+  apiKey=(key||"").trim(); DEMO=false;
+  try{
+    await api("/admin-overview?filter=all&limit=1");
+    localStorage.setItem(KEY_STORE,apiKey);
+    $("demoTag").classList.add("hide"); $("keyLbl").textContent="ligado";
+    showApp(true);
+  }catch(e){
+    apiKey="";
+    $("loginErr").textContent=e.message; $("loginErr").classList.remove("hide");
+  }
+}
+$("saveKey").onclick=()=>{ const v=$("apiKey").value.trim(); if(!v){ $("loginErr").textContent="Cola a chave primeiro."; $("loginErr").classList.remove("hide"); return; } tryEnter(v); };
+$("apiKey").addEventListener("keydown",e=>{ if(e.key==="Enter") $("saveKey").click(); });
+$("demoLink").onclick=()=>{ DEMO=true; apiKey="demo"; $("demoTag").classList.remove("hide"); $("keyLbl").textContent="exemplo"; showApp(true); };
+$("signOut").onclick=()=>{ if(!DEMO){ apiKey=""; localStorage.removeItem(KEY_STORE); } DEMO=false; showApp(false); };
+$("refreshAll").onclick=()=>{ loadOverview(); if(!$("view_tv").classList.contains("hide")) loadDevices(true); loadMessages(); toast("Atualizado"); };
+
+/* ---- Nav ---- */
+function go(view){
+  for(const v of ["ov","tv","msg","rsl"]) $("view_"+v).classList.toggle("hide",v!==view);
+  $("nav").querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.view===view)));
+  localStorage.setItem(VIEW_STORE,view);
+  if(view==="tv"){ renderChips(); loadDevices(true); }
+  if(view==="msg") loadMessages();
+  if(view==="rsl") loadResellers();
+}
+$("nav").querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.view));
+
+/* ---- Overview ---- */
+function skStats(){ $("stats").innerHTML=Array(4).fill('<div class="stat"><div class="sk n"></div><div class="sk l"></div></div>').join(""); }
+async function loadOverview(){
+  skStats();
+  try{
+    const d=await api("/admin-overview?filter=all&limit=8");
+    renderStats(d.counts); renderBars(d.counts); renderDonut(d.counts); renderActivity(d.devices||[]);
+  }catch(e){ $("stats").innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+function statCard(key,n,label,icon,hero){
+  return `<div class="stat ${hero?'hero':''}" role="button" tabindex="0" data-f="${key}"><div class="ic">${icon}</div><div class="n">${n||0}</div><div class="l">${label}</div></div>`;
+}
+function renderStats(c){
+  c=c||{};
+  $("stats").innerHTML=[
+    statCard("all",c.total,"TVs no total","📺",true),
+    statCard("online",c.online,"Online (24h)","🟢",false),
+    statCard("paid",c.paid,"Pagantes","💳",false),
+    statCard("expiring",c.expiring,"A expirar (7d)","⏳",false),
+  ].join("");
+  $("stats").querySelectorAll(".stat").forEach(el=>{ const f=el.dataset.f; const act=()=>{ curFilter=(f==="online")?"all":f; go("tv"); }; el.onclick=act; el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){e.preventDefault();act();} }; });
+}
+function renderBars(c){
+  c=c||{}; const max=Math.max(1,c.total||1);
+  const rows=[["Pagantes",c.paid,"#34D399"],["Em teste",c.trial,"#FF8A00"],["A expirar",c.expiring,"#FF8A3D"],["Inativos",c.inactive,"#64748B"],["Bloqueadas",c.blocked,"#FF2A5F"]];
+  $("bars").innerHTML=rows.map(([l,v,col])=>`<div class="bar"><span>${l}</span><span class="track"><span class="fill" style="width:${Math.round((v||0)/max*100)}%;background:${col}"></span></span><b>${v||0}</b></div>`).join("");
+}
+function donutSvg(segs){
+  const total=segs.reduce((s,x)=>s+x[1],0)||1; const r=48, circ=2*Math.PI*r; let off=0;
+  const arcs=segs.map(([l,v,col])=>{ const len=v/total*circ; const el=`<circle r="${r}" cx="60" cy="60" fill="none" stroke="${col}" stroke-width="18" stroke-dasharray="${len} ${circ-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`; off+=len; return el; }).join("");
+  return `<svg width="124" height="124" viewBox="0 0 120 120">${arcs}<circle r="37" cx="60" cy="60" fill="#0B1124"/><text x="60" y="57" text-anchor="middle" fill="var(--linen)" font-size="24" font-weight="700">${total}</text><text x="60" y="76" text-anchor="middle" fill="var(--muted)" font-size="11">TVs</text></svg>`;
+}
+function renderDonut(c){
+  c=c||{};
+  const segs=[["Pagantes",c.paid||0,"#34D399"],["Em teste",c.trial||0,"#FF8A00"],["Inativos",c.inactive||0,"#64748B"],["Bloqueadas",c.blocked||0,"#FF2A5F"]].filter(s=>s[1]>0);
+  $("donut").innerHTML=segs.length?donutSvg(segs):'<p class="muted">sem dados</p>';
+  $("donutLegend").innerHTML=segs.map(([l,v,col])=>`<div class="it"><span><span class="dotc" style="background:${col}"></span>${l}</span><b>${v}</b></div>`).join("")||'';
+}
+function renderActivity(devs){
+  const box=$("activity");
+  if(!devs.length){ box.innerHTML='<p class="empty">Sem TVs ainda.</p>'; return; }
+  box.innerHTML=`<table><thead><tr><th>Código</th><th>Estado</th><th class="hide-sm">Versão</th><th>Visto</th></tr></thead><tbody>${
+    devs.slice(0,8).map(d=>`<tr data-code="${esc(d.device_code)}"><td class="code">${esc(d.device_code)}</td><td>${devPill(d)}</td><td class="hide-sm muted">${esc(d.app_version||"—")}</td><td class="seen">${isOnline(d.last_seen_at)?'<span class="on"></span>':''}${fmtAgo(d.last_seen_at)}</td></tr>`).join("")
+  }</tbody></table>`;
+  box.querySelectorAll("tr[data-code]").forEach(tr=>tr.onclick=()=>openDevice(tr.getAttribute("data-code")));
+}
+
+/* ---- TVs ---- */
+function renderChips(){
+  $("chips").innerHTML=FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-selected="${curFilter===k}">${l}</button>`).join("");
+  $("chips").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ curFilter=b.dataset.f; renderChips(); loadDevices(true); });
+}
+async function loadDevices(reset){
+  const wrap=$("devTableWrap");
+  if(reset){ offset=0; rows=[]; wrap.innerHTML=Array(6).fill('<div class="sk skrow"></div>').join(""); }
+  try{
+    const q=$("search").value.trim();
+    const d=await api("/admin-overview?filter="+encodeURIComponent(curFilter)+"&q="+encodeURIComponent(q)+"&limit="+PAGE+"&offset="+offset);
+    const batch=d.devices||[];
+    rows=reset?batch:rows.concat(batch);
+    hasMore=batch.length===PAGE; offset+=batch.length;
+    renderDevices();
+  }catch(e){ wrap.innerHTML=`<div class="err">${esc(e.message)}</div>`; $("pager").classList.add("hide"); }
+}
+function devPill(d){
+  if(d.status==="blocked") return '<span class="pill bad">Bloqueada</span>';
+  if(d.has_lifetime) return '<span class="pill ok">Vitalícia</span>';
+  if(d.kind==="annual") return '<span class="pill ok">Anual</span>';
+  if(d.kind==="trial") return '<span class="pill warn">Teste</span>';
+  return '<span class="pill dim">Sem licença</span>';
+}
+function sortRows(){
+  const s=sortField, dir=sortDir;
+  rows.sort((a,b)=>{
+    let va,vb;
+    if(s==="code"){ va=a.device_code||""; vb=b.device_code||""; return va<vb?-dir:va>vb?dir:0; }
+    va=a.last_seen_at?new Date(a.last_seen_at).getTime():0; vb=b.last_seen_at?new Date(b.last_seen_at).getTime():0;
+    return (va-vb)*dir;
+  });
+}
+function caret(f){ return sortField===f?(sortDir>0?' ▲':' ▼'):''; }
+function renderDevices(){
+  const wrap=$("devTableWrap");
+  if(!rows.length){ wrap.innerHTML='<p class="empty">Nenhuma TV neste filtro.</p>'; $("pager").classList.add("hide"); $("tvCount").textContent=""; return; }
+  sortRows();
+  wrap.innerHTML=`<table><thead><tr>
+      <th class="sortable" data-s="code">Código<span class="ca">${caret("code")}</span></th>
+      <th>Estado</th><th class="hide-sm">Versão</th><th class="hide-sm">Até</th>
+      <th class="sortable" data-s="seen">Visto<span class="ca">${caret("seen")}</span></th>
+    </tr></thead><tbody>${rows.map(d=>`<tr data-code="${esc(d.device_code)}">
+      <td class="code">${esc(d.device_code)}</td><td>${devPill(d)}</td>
+      <td class="hide-sm muted">${esc(d.app_version||"—")}</td>
+      <td class="hide-sm muted">${d.has_lifetime?"—":(d.ends_at?fmtDate(d.ends_at):"—")}</td>
+      <td class="seen">${isOnline(d.last_seen_at)?'<span class="on"></span>':''}${fmtAgo(d.last_seen_at)}</td>
+    </tr>`).join("")}</tbody></table>`;
+  wrap.querySelectorAll("tr[data-code]").forEach(tr=>tr.onclick=()=>openDevice(tr.getAttribute("data-code")));
+  wrap.querySelectorAll("th.sortable").forEach(th=>th.onclick=()=>{ const f=th.dataset.s; if(sortField===f) sortDir=-sortDir; else {sortField=f; sortDir=f==="code"?1:-1;} renderDevices(); });
+  $("tvCount").textContent=rows.length+" a mostrar";
+  $("pager").classList.toggle("hide",!hasMore);
+}
+$("search").addEventListener("input",()=>{ clearTimeout(searchTimer); searchTimer=setTimeout(()=>loadDevices(true),350); });
+$("loadMore").onclick=()=>loadDevices(false);
+$("exportCsv").onclick=async()=>{
+  if(!rows.length){ toast("Nada para exportar",true); return; }
+  const head=["codigo","estado","licenca","versao","ate","visto"];
+  const line=d=>[d.device_code,d.status,(d.has_lifetime?"lifetime":(d.kind||"")),d.app_version||"",d.ends_at||"",d.last_seen_at||""].map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",");
+  const csv=[head.join(","),...rows.map(line)].join("\n");
+  try{ await navigator.clipboard.writeText(csv); toast("CSV copiado — cola numa folha de cálculo"); }
+  catch(e){
+    try{ const w=window.open("","_blank"); w.document.write("<pre>"+esc(csv)+"</pre>"); toast("CSV aberto numa aba nova"); }
+    catch(_){ toast("Não foi possível exportar aqui",true); }
+  }
+};
+
+/* ---- Device modal ---- */
+function pillState(s){ const m={active:["ok","Ativa"],inactive:["bad","Sem licença"],blocked:["bad","Bloqueada"]}; const [c,l]=m[s]||["warn",s||"—"]; return `<span class="pill ${c}">${esc(l)}</span>`; }
+async function openDevice(code){
+  $("devOverlay").classList.add("show"); $("devModal").innerHTML='<p class="empty">A carregar…</p>';
+  try{ renderDevice(await api("/admin-devices?code="+encodeURIComponent(code))); }
+  catch(e){ $("devModal").innerHTML=`<button class="x" onclick="closeDev()">✕</button><div class="err">${esc(e.message)}</div>`; }
+}
+function closeDev(){ $("devOverlay").classList.remove("show"); }
+$("devOverlay").onclick=e=>{ if(e.target===$("devOverlay")) closeDev(); };
+function renderDevice(d){
+  const dev=d.device, ent=d.entitlement, blocked=dev.status==="blocked";
+  const lic=(d.licenses||[]).map(l=>`<tr><td>${esc(l.kind)}</td><td>${esc(l.source)}</td><td>${fmtDate(l.starts_at)}</td><td>${fmtDate(l.ends_at)}</td><td>${l.revoked_at?"revogada":"—"}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">nenhuma</td></tr>`;
+  const pay=(d.payments||[]).map(p=>`<tr><td>${esc(p.plan||"—")}</td><td>${money(p.amount_cents,p.currency)}</td><td>${esc(p.status)}</td><td>${esc(p.email||"—")}</td><td>${fmtDate(p.created_at)}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">nenhum</td></tr>`;
+  const ev=(d.events||[]).map(e=>`<tr><td>${esc(e.type)}</td><td>${fmtDate(e.created_at)}</td></tr>`).join("")||`<tr><td colspan="2" class="muted">nenhum</td></tr>`;
+  $("devModal").innerHTML=`
+    <button class="x" onclick="closeDev()">✕</button>
+    <h3 style="margin:0 0 2px">${esc(dev.device_code)}</h3>
+    <div style="margin:6px 0 2px">${pillState(ent.state)} <span class="pill ${blocked?'bad':'ok'}">${blocked?'Bloqueada':'Ativa'}</span></div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="kv"><span class="k">Licença</span><span class="v">${esc(ent.kind||"—")} · até ${fmtDate(ent.ends_at)}</span></div>
+      <div class="kv"><span class="k">Modelo</span><span class="v">${esc(dev.model||"—")}</span></div>
+      <div class="kv"><span class="k">Versão</span><span class="v">${esc(dev.app_version||"—")}</span></div>
+      <div class="kv"><span class="k">Criada</span><span class="v">${fmtDate(dev.created_at)}</span></div>
+      <div class="kv"><span class="k">Vista</span><span class="v">${fmtDate(dev.last_seen_at)}</span></div>
+    </div>
+    <h4>Ações</h4>
+    <div class="row">
+      <button class="btn ${blocked?'':'bad'}" id="aBlock">${blocked?'Desbloquear':'Bloquear'}</button>
+      <div class="field sm"><label>Oferecer dias</label><input id="aDays" type="number" min="1" max="400" value="30" /></div>
+      <button class="btn ghost" id="aAddDays">Oferecer</button>
+      <div class="field"><label>Transferir para</label><input id="aTo" placeholder="código da TV nova" /></div>
+      <button class="btn ghost" id="aTransfer">Transferir</button>
+      <button class="btn ghost" id="aMsg">Mensagem a esta TV</button>
+    </div>
+    <h4>Licenças</h4><table><thead><tr><th>Tipo</th><th>Origem</th><th>Início</th><th>Fim</th><th></th></tr></thead><tbody>${lic}</tbody></table>
+    <h4>Pagamentos</h4><table><thead><tr><th>Plano</th><th>Valor</th><th>Estado</th><th>Email</th><th>Data</th></tr></thead><tbody>${pay}</tbody></table>
+    <h4>Últimos eventos</h4><table><thead><tr><th>Evento</th><th>Data</th></tr></thead><tbody>${ev}</tbody></table>`;
+  const code=dev.device_code;
+  $("aBlock").onclick=async()=>{ const a=blocked?"unblock":"block"; if(!blocked&&!(await confirmBox("A TV deixa de funcionar até desbloqueares.","Bloquear esta TV?")))return; await devAction({code,action:a}); openDevice(code); refreshLists(); };
+  $("aAddDays").onclick=async()=>{ const days=parseInt($("aDays").value,10); if(!(days>=1&&days<=400)){toast("Dias entre 1 e 400",true);return;} await devAction({code,action:"add_days",days}); openDevice(code); refreshLists(); };
+  $("aTransfer").onclick=async()=>{ const to=$("aTo").value.trim(); if(!to){toast("Código da TV nova em falta",true);return;} if(!(await confirmBox("A TV atual fica sem licença e passa para "+to+".","Transferir licença?")))return; await devAction({code,action:"transfer",to_code:to}); openDevice(code); refreshLists(); };
+  $("aMsg").onclick=()=>{ closeDev(); openCompose(); $("mAudience").value="device"; $("mDevCode").value=code; onAudienceChange(); $("mTitle").focus(); };
+}
+async function devAction(body){ try{ await api("/admin-devices",{method:"POST",body}); toast("Feito"); } catch(e){ toast(e.message,true); } }
+function refreshLists(){ loadOverview(); if(!$("view_tv").classList.contains("hide")) loadDevices(true); }
+
+/* ---- Compose ---- */
+function onAudienceChange(){ const a=$("mAudience").value; $("wrapDevCode").style.opacity=a==="device"?"1":".45"; $("wrapMinVer").style.opacity=a==="outdated"?"1":".45"; $("wrapExp").style.opacity=a==="expiring"?"1":".45"; }
+$("mAudience").onchange=onAudienceChange;
+function openCompose(){ $("composeOverlay").classList.add("show"); onAudienceChange(); }
+function closeCompose(){ $("composeOverlay").classList.remove("show"); }
+$("composeOverlay").onclick=e=>{ if(e.target===$("composeOverlay")) closeCompose(); };
+function freshCompose(){ $("mTitle").value=""; $("mBody").value=""; $("mAudience").value="all"; $("mMinVer").value=""; $("mExpDays").value=""; $("mQr").value=""; $("mQrLabel").value=""; }
+$("openCompose").onclick=()=>{ freshCompose(); openCompose(); };
+$("aqNew").onclick=()=>{ freshCompose(); openCompose(); };
+$("aqUpdate").onclick=()=>{ openCompose(); $("mTitle").value="Atualização disponível"; $("mBody").value="Há uma nova versão do MelitoPlayer. Atualiza para teres as novidades."; $("mStyle").value="dialog"; $("mAudience").value="outdated"; $("mMinVer").value=""; $("mQrLabel").value="Atualizar"; onAudienceChange(); toast("Preenche a versão mínima e o link da loja no QR"); };
+$("aqRenew").onclick=()=>{ openCompose(); $("mTitle").value="A tua licença está a terminar"; $("mBody").value="Renova para continuares a ver sem interrupções."; $("mStyle").value="dialog"; $("mAudience").value="expiring"; $("mExpDays").value="7"; $("mQrLabel").value="Renovar"; onAudienceChange(); };
+
+$("sendMsg").onclick=sendMessage;
+async function sendMessage(){
+  const audience=$("mAudience").value;
+  const body={ title:$("mTitle").value.trim(), body:$("mBody").value.trim(), style:$("mStyle").value, audience };
+  if(!body.title||!body.body){ toast("Título e texto são obrigatórios",true); return; }
+  if(audience==="device") body.device_code=$("mDevCode").value.trim();
+  if(audience==="outdated"){ const v=$("mMinVer").value.trim(); if(v) body.min_app_version=v; }
+  if(audience==="expiring"){ const n=parseInt($("mExpDays").value,10); if(n>0) body.expiring_days=n; }
+  const qr=$("mQr").value.trim(); if(qr) body.qr_url=qr;
+  const qrL=$("mQrLabel").value.trim(); if(qrL) body.qr_label=qrL;
+  try{ await api("/admin-messages",{method:"POST",body}); toast("Mensagem enviada"); closeCompose(); loadMessages(); }
+  catch(e){ toast(e.message==="invalid_message_rules"?"Regra inválida: Bloqueio só serve para Versão antiga ou Um aparelho.":e.message,true); }
+}
+
+/* ---- Messages ---- */
+async function loadMessages(){
+  const box=$("msgList"); if(!box) return; box.innerHTML=Array(3).fill('<div class="sk skrow"></div>').join("");
+  try{
+    const d=await api("/admin-messages"); const list=d.messages||[];
+    if(!list.length){ box.innerHTML='<p class="empty">Ainda não há mensagens. Usa "Nova mensagem".</p>'; return; }
+    box.innerHTML=list.map(m=>`<div class="msgrow">
+      <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap">
+        <div><b>${esc(m.title)}</b><span class="pill ${m.active?'ok':'dim'}" style="margin-left:8px">${m.active?'ativa':'parada'}</span>
+        <span class="muted" style="margin-left:6px; font-size:12px">${esc(m.style)} · ${esc(m.audience)}${m.target_device_code?(" · "+esc(m.target_device_code)):""}</span></div>
+        ${m.active?`<button class="btn bad sm2" data-stop="${esc(m.id)}">Parar</button>`:""}
+      </div>
+      <div class="muted" style="font-size:13px; margin-top:4px">${esc(m.body)}</div>
+      <div class="msgstats"><span>entregues <b>${m.delivered||0}</b></span><span>vistas <b>${m.seen||0}</b></span><span>fechadas <b>${m.dismissed||0}</b></span><span class="muted">${fmtDate(m.created_at)}</span></div>
+    </div>`).join("");
+    box.querySelectorAll("[data-stop]").forEach(b=>b.onclick=()=>stopMessage(b.getAttribute("data-stop")));
+  }catch(e){ box.innerHTML=`<div class="err">${esc(e.message)}</div>`; }
+}
+async function stopMessage(id){ if(!(await confirmBox("Deixa de aparecer nas TVs.","Parar esta mensagem?")))return; try{ await api("/admin-messages",{method:"PATCH",body:{id,active:false}}); toast("Mensagem parada"); loadMessages(); } catch(e){ toast(e.message,true); } }
+
+/* ---- Revendedores ---- */
+let resellers=[];
+const RSL_REASONS={admin_grant:"créditos iniciais",admin_adjust:"ajuste manual",activate_annual:"ativou anual",activate_lifetime:"ativou vitalícia",sub_transfer:"para sub-revendedor"};
+async function loadResellers(){
+  const wrap=$("rslTableWrap"); wrap.innerHTML=Array(5).fill('<div class="sk skrow"></div>').join("");
+  try{ const d=await api("/admin-resellers"); resellers=d.resellers||[]; renderResellers(); }
+  catch(e){ wrap.innerHTML=`<div class="err">${esc(e.message)}</div>`; $("rslStats").innerHTML=""; }
+}
+function renderResellers(){
+  const list=resellers;
+  const totCred=list.reduce((s,r)=>s+(+r.credits||0),0);
+  const totCli=list.reduce((s,r)=>s+(+r.clients||0),0);
+  const direct=list.filter(r=>!r.parent_id).length;
+  $("rslStats").innerHTML=[
+    `<div class="stat hero"><div class="ic">◆</div><div class="n">${list.length}</div><div class="l">Revendedores</div></div>`,
+    `<div class="stat"><div class="ic">🎟️</div><div class="n">${totCred}</div><div class="l">Créditos em circulação</div></div>`,
+    `<div class="stat"><div class="ic">📺</div><div class="n">${totCli}</div><div class="l">Clientes ativos</div></div>`,
+    `<div class="stat"><div class="ic">👑</div><div class="n">${direct}</div><div class="l">Diretos</div></div>`,
+  ].join("");
+  const wrap=$("rslTableWrap");
+  if(!list.length){ wrap.innerHTML='<p class="empty">Ainda não há revendedores. Usa "+ Novo revendedor".</p>'; return; }
+  wrap.innerHTML=`<table><thead><tr><th>Nome</th><th>Código</th><th>Créditos</th><th class="hide-sm">Clientes</th><th class="hide-sm">Sub</th><th>Estado</th></tr></thead><tbody>${
+    list.map(r=>`<tr data-id="${esc(r.id)}">
+      <td><b>${esc(r.name)}</b>${r.parent_name?`<div class="muted" style="font-size:12px">sub de ${esc(r.parent_name)}</div>`:""}</td>
+      <td class="code">${esc(r.code)}</td><td><b>${r.credits}</b></td>
+      <td class="hide-sm muted">${r.clients||0}</td><td class="hide-sm muted">${r.sub_count||0}</td>
+      <td>${r.status==="blocked"?'<span class="pill bad">Bloqueado</span>':'<span class="pill ok">Ativo</span>'}</td>
+    </tr>`).join("")
+  }</tbody></table>`;
+  wrap.querySelectorAll("tr[data-id]").forEach(tr=>tr.onclick=()=>openReseller(tr.getAttribute("data-id")));
+}
+async function openReseller(id){
+  $("rslOverlay").classList.add("show"); $("rslModal").innerHTML='<p class="empty">A carregar…</p>';
+  try{ renderReseller(await api("/admin-resellers?id="+encodeURIComponent(id))); }
+  catch(e){ $("rslModal").innerHTML=`<button class="x" onclick="closeRsl()">✕</button><div class="err">${esc(e.message)}</div>`; }
+}
+function closeRsl(){ $("rslOverlay").classList.remove("show"); }
+$("rslOverlay").onclick=e=>{ if(e.target===$("rslOverlay")) closeRsl(); };
+function renderReseller(d){
+  const r=d.reseller, led=d.ledger||[], blocked=r.status==="blocked";
+  const ledRows=led.map(l=>`<tr><td><b style="color:${l.delta<0?'var(--bad)':'var(--ok)'}">${l.delta>0?'+':''}${l.delta}</b></td><td>${esc(RSL_REASONS[l.reason]||l.reason)}</td><td class="muted">${esc(l.ref||"—")}</td><td class="muted">${fmtDate(l.created_at)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">sem movimentos</td></tr>`;
+  $("rslModal").innerHTML=`
+    <button class="x" onclick="closeRsl()">✕</button>
+    <h3 style="margin:0 0 2px">${esc(r.name)}</h3>
+    <div style="margin:6px 0 2px"><span class="code" style="font-size:16px">${esc(r.code)}</span> <span class="pill ${blocked?'bad':'ok'}" style="margin-left:6px">${blocked?'Bloqueado':'Ativo'}</span>${r.parent_name?` <span class="pill dim">sub de ${esc(r.parent_name)}</span>`:""}</div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="kv"><span class="k">Créditos</span><span class="v"><b>${r.credits}</b></span></div>
+      <div class="kv"><span class="k">Tema</span><span class="v">${esc(r.theme||"melito")}</span></div>
+      <div class="kv"><span class="k">Criado</span><span class="v">${fmtDate(r.created_at)}</span></div>
+    </div>
+    <h4>Créditos</h4>
+    <div class="row">
+      <div class="field sm"><label>Quantidade</label><input id="rDelta" type="number" min="1" value="10" /></div>
+      <button class="btn" id="rAdd">Adicionar</button>
+      <button class="btn ghost" id="rRemove">Remover</button>
+      <button class="btn ${blocked?'':'bad'}" id="rBlock" style="margin-left:auto">${blocked?'Desbloquear':'Bloquear'}</button>
+    </div>
+    <div class="hint">1 crédito = 1 ano · 2 créditos = vitalícia (quando o revendedor ativa um cliente).</div>
+    <h4>Movimentos</h4><table><thead><tr><th>Créditos</th><th>Motivo</th><th>Ref</th><th>Data</th></tr></thead><tbody>${ledRows}</tbody></table>`;
+  const id=r.id;
+  $("rAdd").onclick=async()=>{ const n=Math.abs(parseInt($("rDelta").value,10))||0; if(!n){toast("Quantidade inválida",true);return;} await rslCredit(id,n); openReseller(id); loadResellers(); };
+  $("rRemove").onclick=async()=>{ const n=Math.abs(parseInt($("rDelta").value,10))||0; if(!n){toast("Quantidade inválida",true);return;} if(!(await confirmBox("Vais retirar "+n+" créditos a este revendedor.","Remover créditos?")))return; await rslCredit(id,-n); openReseller(id); loadResellers(); };
+  $("rBlock").onclick=async()=>{ if(!blocked&&!(await confirmBox("O revendedor deixa de poder ativar clientes.","Bloquear revendedor?")))return; await rslStatus(id,blocked?"active":"blocked"); openReseller(id); loadResellers(); };
+}
+async function rslCredit(id,delta){ try{ await api("/admin-resellers",{method:"POST",body:{action:"credit",id,delta}}); toast("Feito"); }catch(e){ toast(e.message==="insufficient_credits"?"Créditos insuficientes":e.message,true); throw e; } }
+async function rslStatus(id,status){ try{ await api("/admin-resellers",{method:"POST",body:{action:"status",id,status}}); toast("Feito"); }catch(e){ toast(e.message,true); throw e; } }
+function openRslNew(){ if(DEMO){ toast("No exemplo não dá para criar — entra com a tua chave real.",true); return; } $("rnName").value=""; $("rnCode").value=""; $("rnCredits").value="0"; $("rslNewOverlay").classList.add("show"); $("rnName").focus(); }
+function closeRslNew(){ $("rslNewOverlay").classList.remove("show"); }
+$("openRslNew").onclick=openRslNew;
+$("rslNewOverlay").onclick=e=>{ if(e.target===$("rslNewOverlay")) closeRslNew(); };
+$("createRsl").onclick=async()=>{
+  const name=$("rnName").value.trim();
+  const code=$("rnCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const credits=Math.max(0,parseInt($("rnCredits").value,10)||0);
+  if(!name){ toast("Nome em falta",true); return; }
+  if(code.length<3){ toast("Código: 3 a 16 letras/números",true); return; }
+  try{ const d=await api("/admin-resellers",{method:"POST",body:{action:"create",name,code,credits}}); closeRslNew(); loadResellers(); showRslKey(d.reseller,d.key); }
+  catch(e){ toast(e.message==="code_taken"?"Esse código já existe":e.message,true); }
+};
+function showRslKey(r,key){ $("rkInfo").innerHTML=`<b>${esc(r.name)}</b> · <span class="code">${esc(r.code)}</span>`; $("rkKey").textContent=key||""; $("rslKeyOverlay").classList.add("show"); }
+function closeRslKey(){ $("rslKeyOverlay").classList.remove("show"); }
+$("rkCopy").onclick=async()=>{ try{ await navigator.clipboard.writeText($("rkKey").textContent); toast("Chave copiada"); }catch{ toast("Copia manualmente",true); } };
+
+/* ---- Demo data ---- */
+function demo(path,method){
+  if(method!=="GET"){ return Promise.resolve({ok:true}); }
+  const now=Date.now();
+  if(path.startsWith("/admin-overview")){
+    const u=new URL("http://x"+path.slice(path.indexOf("?")>=0?path.indexOf("?"):path.length));
+    const f=u.searchParams.get("filter")||"all"; const q=(u.searchParams.get("q")||"").toUpperCase();
+    let all=DEMO_DEVICES;
+    const match={paid:d=>d.has_lifetime||d.kind==="annual",trial:d=>d.kind==="trial",blocked:d=>d.status==="blocked",inactive:d=>d.status==="active"&&!d.kind,expiring:d=>(d.kind==="trial"||d.kind==="annual")&&d.ends_at&&(new Date(d.ends_at)-now)<7*864e5};
+    let devs=all.filter(d=>(f==="all"||(match[f]&&match[f](d)))&&(!q||d.device_code.includes(q)));
+    return Promise.resolve({ counts:DEMO_COUNTS, devices:devs.slice(0,50), limit:50, offset:0 });
+  }
+  if(path.startsWith("/admin-resellers")){
+    if(path.includes("id=")) return Promise.resolve({reseller:DEMO_RESELLERS[0],ledger:DEMO_LEDGER});
+    return Promise.resolve({resellers:DEMO_RESELLERS});
+  }
+  if(path.startsWith("/admin-devices")){ return Promise.resolve(DEMO_DETAIL); }
+  if(path.startsWith("/admin-messages")){ return Promise.resolve({messages:DEMO_MSGS}); }
+  return Promise.resolve({});
+}
+const DEMO_COUNTS={total:128,online:94,paid:61,trial:39,expiring:12,inactive:9,blocked:7};
+function mkCode(){ let s=[]; for(let i=0;i<6;i++) s.push(("0"+Math.floor(Math.random()*256).toString(16).toUpperCase()).slice(-2)); return s.join(":"); }
+const DEMO_DEVICES=(()=>{
+  const now=Date.now(), out=[], kinds=[["lifetime",true],["annual",false],["trial",false],[null,false]];
+  for(let i=0;i<34;i++){
+    const [kind,lt]=kinds[i%4]; const blocked=i%17===0;
+    const seen=now-Math.floor(Math.random()*5)*864e5-Math.floor(Math.random()*20)*36e5;
+    const ends=kind==="trial"?now+((i%9)-2)*864e5:(kind==="annual"?now+(i%300)*864e5:null);
+    out.push({device_code:mkCode(),status:blocked?"blocked":"active",has_lifetime:lt,kind:blocked?kind:kind,ends_at:ends?new Date(ends).toISOString():null,app_version:["1.0.0","1.1.0","1.2.0"][i%3],last_seen_at:new Date(seen).toISOString()});
+  }
+  return out;
+})();
+const DEMO_DETAIL={ device:{device_code:"3F:AB:E9:92:92:22",status:"active",model:"Fire TV Stick 4K",app_version:"1.2.0",created_at:new Date(Date.now()-40*864e5).toISOString(),last_seen_at:new Date(Date.now()-2*36e5).toISOString()},
+  entitlement:{state:"active",kind:"annual",ends_at:new Date(Date.now()+300*864e5).toISOString()},
+  licenses:[{kind:"annual",source:"payment",starts_at:new Date(Date.now()-65*864e5).toISOString(),ends_at:new Date(Date.now()+300*864e5).toISOString(),revoked_at:null},{kind:"trial",source:"trial",starts_at:new Date(Date.now()-72*864e5).toISOString(),ends_at:new Date(Date.now()-65*864e5).toISOString(),revoked_at:null}],
+  payments:[{plan:"annual",amount_cents:2999,currency:"eur",status:"paid",email:"cliente@exemplo.com",created_at:new Date(Date.now()-65*864e5).toISOString()}],
+  transfers:[], events:[{type:"status",created_at:new Date(Date.now()-2*36e5).toISOString()},{type:"list_upload",created_at:new Date(Date.now()-60*864e5).toISOString()}] };
+const DEMO_MSGS=[
+  {id:"1",title:"Bem-vindo ao MelitoPlayer",body:"Obrigado por experimentares. Qualquer dúvida, estamos aqui.",style:"dialog",audience:"trial",active:true,target_device_code:null,delivered:39,seen:31,dismissed:28,created_at:new Date(Date.now()-3*864e5).toISOString()},
+  {id:"2",title:"Atualização disponível",body:"Há uma nova versão. Atualiza para teres as novidades.",style:"dialog",audience:"outdated",active:true,target_device_code:null,delivered:22,seen:14,dismissed:9,created_at:new Date(Date.now()-864e5).toISOString()},
+  {id:"3",title:"Licença a terminar",body:"Renova para continuares sem interrupções.",style:"banner",audience:"expiring",active:false,target_device_code:null,delivered:12,seen:10,dismissed:7,created_at:new Date(Date.now()-6*864e5).toISOString()}
+];
+
+const DEMO_RESELLERS=[
+  {id:"r1",name:"Silva Reseller",code:"SILVA26",theme:"melito",credits:48,status:"active",parent_id:null,parent_name:null,sub_count:2,clients:37,created_at:new Date(Date.now()-120*864e5).toISOString()},
+  {id:"r2",name:"TV Box Center",code:"TVBOX",theme:"melito",credits:12,status:"active",parent_id:null,parent_name:null,sub_count:0,clients:9,created_at:new Date(Date.now()-40*864e5).toISOString()},
+  {id:"r3",name:"João (sub)",code:"JOAO",theme:"melito",credits:3,status:"blocked",parent_id:"r1",parent_name:"Silva Reseller",sub_count:0,clients:2,created_at:new Date(Date.now()-20*864e5).toISOString()}
+];
+const DEMO_LEDGER=[
+  {delta:50,reason:"admin_grant",ref:null,created_at:new Date(Date.now()-120*864e5).toISOString()},
+  {delta:-1,reason:"activate_annual",ref:"3F:AB:E9:..",created_at:new Date(Date.now()-10*864e5).toISOString()},
+  {delta:-1,reason:"activate_annual",ref:"7C:22:1A:..",created_at:new Date(Date.now()-8*864e5).toISOString()}
+];
+
+/* init */
+renderChips(); onAudienceChange();
+if(apiKey){ tryEnter(apiKey); } else { showApp(false); }
+</script>
+</body>
+</html>
