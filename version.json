@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "0.8.5",
+  "versionCode": 13,
+  "versionName": "0.8.6",
   "url": "https://raw.githubusercontent.com/Hugomelo123/melitoplayer/main/melitoplayer.apk",
-  "notes": "Novo visual do menu principal: logo Melitoapp em cima e cartoes Direto/Filmes/Series com cor propria e icone."
+  "notes": "Mais listas a funcionar: aceita servidores IPTV com certificado invalido (canais e capas que antes falhavam sem razao). Series com auto-proximo episodio."
 }
