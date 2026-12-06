@@ -2,5 +2,5 @@
   "versionCode": 13,
   "versionName": "0.8.6",
   "url": "https://raw.githubusercontent.com/Hugomelo123/melitoplayer/main/melitoplayer.apk",
-  "notes": "Mais listas a funcionar: aceita servidores IPTV com certificado invalido (canais e capas que antes falhavam sem razao). Series com auto-proximo episodio."
+  "notes": "Novidades: agora abre mais listas (algumas que antes davam erro), as imagens dos filmes e canais aparecem melhor, e as séries passam sozinhas para o episódio seguinte."
 }
