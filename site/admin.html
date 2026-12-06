@@ -450,11 +450,12 @@ async function loadDevices(reset){
     renderDevices();
   }catch(e){ wrap.innerHTML=`<div class="err">${esc(e.message)}</div>`; $("pager").classList.add("hide"); }
 }
+function daysLeft(iso){ return iso ? Math.max(0, Math.ceil((new Date(iso)-Date.now())/864e5)) : null; }
 function devPill(d){
   if(d.status==="blocked") return '<span class="pill bad">Bloqueada</span>';
   if(d.has_lifetime) return '<span class="pill ok">Vitalícia</span>';
-  if(d.kind==="annual") return '<span class="pill ok">Anual</span>';
-  if(d.kind==="trial") return '<span class="pill warn">Teste</span>';
+  if(d.kind==="annual"){ const n=daysLeft(d.ends_at); return `<span class="pill ok">Ativa${n!=null?` · ${n}d`:''}</span>`; }
+  if(d.kind==="trial"){ const n=daysLeft(d.ends_at); return `<span class="pill warn">Teste${n!=null?` · ${n}d`:''}</span>`; }
   return '<span class="pill dim">Sem licença</span>';
 }
 function sortRows(){
@@ -519,7 +520,7 @@ function renderDevice(d){
     <h3 style="margin:0 0 2px">${esc(dev.device_code)}</h3>
     <div style="margin:6px 0 2px">${pillState(ent.state)} <span class="pill ${blocked?'bad':'ok'}">${blocked?'Bloqueada':'Ativa'}</span></div>
     <div class="grid2" style="margin-top:14px">
-      <div class="kv"><span class="k">Licença</span><span class="v">${esc(ent.kind||"—")} · até ${fmtDate(ent.ends_at)}</span></div>
+      <div class="kv"><span class="k">Licença</span><span class="v">${ent.kind==="lifetime"?"Vitalícia (sem fim)":(ent.kind==="trial"?"Teste":(ent.kind==="annual"?"Ativa":"—"))}${ent.kind&&ent.kind!=="lifetime"&&ent.ends_at?` · ${daysLeft(ent.ends_at)}d (até ${fmtDate(ent.ends_at)})`:""}</span></div>
       <div class="kv"><span class="k">Modelo</span><span class="v">${esc(dev.model||"—")}</span></div>
       <div class="kv"><span class="k">Versão</span><span class="v">${esc(dev.app_version||"—")}</span></div>
       <div class="kv"><span class="k">Criada</span><span class="v">${fmtDate(dev.created_at)}</span></div>
