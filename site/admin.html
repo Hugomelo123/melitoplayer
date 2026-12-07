@@ -291,6 +291,8 @@
     <div><label for="rnName">Nome</label><input id="rnName" maxlength="60" placeholder="ex.: Silva Reseller" /></div>
     <div><label for="rnCode">Código (letras/números, 3–16)</label><input id="rnCode" maxlength="16" placeholder="ex.: SILVA26" style="text-transform:uppercase" /></div>
     <div><label for="rnCredits">Créditos iniciais</label><input id="rnCredits" type="number" min="0" value="0" /></div>
+    <div><label for="rnBrandName">Marca na app (opcional)</label><input id="rnBrandName" maxlength="40" placeholder="ex.: SilvaTV — vazio = Melito" /></div>
+    <div><label for="rnBrandColor">Cor da marca (opcional)</label><input id="rnBrandColor" type="color" value="#8B3DF2" style="width:64px;height:38px;padding:2px" /></div>
     <div class="row"><button class="btn" id="createRsl">Criar</button><button class="btn ghost" onclick="closeRslNew()">Cancelar</button></div>
     <div class="hint">A chave de acesso é mostrada uma única vez a seguir — guarda-a para dar ao revendedor.</div>
   </div>
@@ -450,12 +452,11 @@ async function loadDevices(reset){
     renderDevices();
   }catch(e){ wrap.innerHTML=`<div class="err">${esc(e.message)}</div>`; $("pager").classList.add("hide"); }
 }
-function daysLeft(iso){ return iso ? Math.max(0, Math.ceil((new Date(iso)-Date.now())/864e5)) : null; }
 function devPill(d){
   if(d.status==="blocked") return '<span class="pill bad">Bloqueada</span>';
   if(d.has_lifetime) return '<span class="pill ok">Vitalícia</span>';
-  if(d.kind==="annual"){ const n=daysLeft(d.ends_at); return `<span class="pill ok">Ativa${n!=null?` · ${n}d`:''}</span>`; }
-  if(d.kind==="trial"){ const n=daysLeft(d.ends_at); return `<span class="pill warn">Teste${n!=null?` · ${n}d`:''}</span>`; }
+  if(d.kind==="annual") return '<span class="pill ok">Anual</span>';
+  if(d.kind==="trial") return '<span class="pill warn">Teste</span>';
   return '<span class="pill dim">Sem licença</span>';
 }
 function sortRows(){
@@ -520,7 +521,7 @@ function renderDevice(d){
     <h3 style="margin:0 0 2px">${esc(dev.device_code)}</h3>
     <div style="margin:6px 0 2px">${pillState(ent.state)} <span class="pill ${blocked?'bad':'ok'}">${blocked?'Bloqueada':'Ativa'}</span></div>
     <div class="grid2" style="margin-top:14px">
-      <div class="kv"><span class="k">Licença</span><span class="v">${ent.kind==="lifetime"?"Vitalícia (sem fim)":(ent.kind==="trial"?"Teste":(ent.kind==="annual"?"Ativa":"—"))}${ent.kind&&ent.kind!=="lifetime"&&ent.ends_at?` · ${daysLeft(ent.ends_at)}d (até ${fmtDate(ent.ends_at)})`:""}</span></div>
+      <div class="kv"><span class="k">Licença</span><span class="v">${esc(ent.kind||"—")} · até ${fmtDate(ent.ends_at)}</span></div>
       <div class="kv"><span class="k">Modelo</span><span class="v">${esc(dev.model||"—")}</span></div>
       <div class="kv"><span class="k">Versão</span><span class="v">${esc(dev.app_version||"—")}</span></div>
       <div class="kv"><span class="k">Criada</span><span class="v">${fmtDate(dev.created_at)}</span></div>
@@ -659,7 +660,7 @@ function renderReseller(d){
 }
 async function rslCredit(id,delta){ try{ await api("/admin-resellers",{method:"POST",body:{action:"credit",id,delta}}); toast("Feito"); }catch(e){ toast(e.message==="insufficient_credits"?"Créditos insuficientes":e.message,true); throw e; } }
 async function rslStatus(id,status){ try{ await api("/admin-resellers",{method:"POST",body:{action:"status",id,status}}); toast("Feito"); }catch(e){ toast(e.message,true); throw e; } }
-function openRslNew(){ if(DEMO){ toast("No exemplo não dá para criar — entra com a tua chave real.",true); return; } $("rnName").value=""; $("rnCode").value=""; $("rnCredits").value="0"; $("rslNewOverlay").classList.add("show"); $("rnName").focus(); }
+function openRslNew(){ if(DEMO){ toast("No exemplo não dá para criar — entra com a tua chave real.",true); return; } $("rnName").value=""; $("rnCode").value=""; $("rnCredits").value="0"; $("rnBrandName").value=""; $("rnBrandColor").value="#8B3DF2"; $("rslNewOverlay").classList.add("show"); $("rnName").focus(); }
 function closeRslNew(){ $("rslNewOverlay").classList.remove("show"); }
 $("openRslNew").onclick=openRslNew;
 $("rslNewOverlay").onclick=e=>{ if(e.target===$("rslNewOverlay")) closeRslNew(); };
@@ -667,9 +668,11 @@ $("createRsl").onclick=async()=>{
   const name=$("rnName").value.trim();
   const code=$("rnCode").value.trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
   const credits=Math.max(0,parseInt($("rnCredits").value,10)||0);
+  const brand_name=$("rnBrandName").value.trim();
+  const brand_color=brand_name?$("rnBrandColor").value:"";
   if(!name){ toast("Nome em falta",true); return; }
   if(code.length<3){ toast("Código: 3 a 16 letras/números",true); return; }
-  try{ const d=await api("/admin-resellers",{method:"POST",body:{action:"create",name,code,credits}}); closeRslNew(); loadResellers(); showRslKey(d.reseller,d.key); }
+  try{ const d=await api("/admin-resellers",{method:"POST",body:{action:"create",name,code,credits,brand_name,brand_color}}); closeRslNew(); loadResellers(); showRslKey(d.reseller,d.key); }
   catch(e){ toast(e.message==="code_taken"?"Esse código já existe":e.message,true); }
 };
 function showRslKey(r,key){ $("rkInfo").innerHTML=`<b>${esc(r.name)}</b> · <span class="code">${esc(r.code)}</span>`; $("rkKey").textContent=key||""; $("rslKeyOverlay").classList.add("show"); }
