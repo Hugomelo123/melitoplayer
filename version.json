@@ -1,6 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "0.8.7",
-  "url": "https://raw.githubusercontent.com/Hugomelo123/melitoplayer/main/melitoplayer.apk",
+  "versionCode": 15,
+  "versionName": "1.0.0",
+  "url": "melitoplayer.apk",
+  "sha256": "a469a558ea5368ea5ae1ae83ff8d7d36b9dc0ae5ca0eb46abaa025351c776943",
   "notes": "Pequenas melhorias e correções."
 }
