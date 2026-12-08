@@ -312,7 +312,9 @@
 <script>
 const BASE="https://kkbfofgcdrqbsmicjxnd.supabase.co/functions/v1";
 const KEY_STORE="melito_admin_key", VIEW_STORE="melito_admin_view";
-let apiKey=(localStorage.getItem(KEY_STORE)||"").trim();
+// A chave do admin fica só nesta sessão do browser (fecha o separador = sai). Remove cópias antigas.
+try{ localStorage.removeItem(KEY_STORE); }catch{}
+let apiKey=(sessionStorage.getItem(KEY_STORE)||"").trim();
 let DEMO=false;
 let curFilter="all", searchTimer=null;
 let rows=[], offset=0, hasMore=false, sortField="seen", sortDir=-1;
@@ -363,7 +365,7 @@ async function tryEnter(key){
   apiKey=(key||"").trim(); DEMO=false;
   try{
     await api("/admin-overview?filter=all&limit=1");
-    localStorage.setItem(KEY_STORE,apiKey);
+    sessionStorage.setItem(KEY_STORE,apiKey);
     $("demoTag").classList.add("hide"); $("keyLbl").textContent="ligado";
     showApp(true);
   }catch(e){
@@ -374,7 +376,7 @@ async function tryEnter(key){
 $("saveKey").onclick=()=>{ const v=$("apiKey").value.trim(); if(!v){ $("loginErr").textContent="Cola a chave primeiro."; $("loginErr").classList.remove("hide"); return; } tryEnter(v); };
 $("apiKey").addEventListener("keydown",e=>{ if(e.key==="Enter") $("saveKey").click(); });
 $("demoLink").onclick=()=>{ DEMO=true; apiKey="demo"; $("demoTag").classList.remove("hide"); $("keyLbl").textContent="exemplo"; showApp(true); };
-$("signOut").onclick=()=>{ if(!DEMO){ apiKey=""; localStorage.removeItem(KEY_STORE); } DEMO=false; showApp(false); };
+$("signOut").onclick=()=>{ if(!DEMO){ apiKey=""; sessionStorage.removeItem(KEY_STORE); } DEMO=false; showApp(false); };
 $("refreshAll").onclick=()=>{ loadOverview(); if(!$("view_tv").classList.contains("hide")) loadDevices(true); loadMessages(); toast("Atualizado"); };
 
 /* ---- Nav ---- */

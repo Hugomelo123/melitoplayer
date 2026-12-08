@@ -65,6 +65,7 @@
     <div class="h">Entrar</div>
     <label for="key">A tua chave de revendedor</label>
     <input id="key" placeholder="cola aqui a chave que recebeste" autocomplete="off" />
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:500"><input type="checkbox" id="remember" style="width:auto"/> Lembrar neste computador</label>
     <div class="row" style="margin-top:12px"><button class="btn" id="enter">Entrar</button></div>
     <div class="hint">A chave é dada pelo administrador. Fica guardada só neste aparelho.</div>
   </div>
@@ -108,7 +109,12 @@
 const BASE="https://kkbfofgcdrqbsmicjxnd.supabase.co/functions/v1";
 const KEY_STORE="mrsl_key";
 const $=id=>document.getElementById(id);
-let key=localStorage.getItem(KEY_STORE)||"";
+// Por defeito a chave fica só nesta sessão do browser; "Lembrar" guarda-a neste computador.
+let key=sessionStorage.getItem(KEY_STORE)||localStorage.getItem(KEY_STORE)||"";
+function saveKey(k,remember){ sessionStorage.setItem(KEY_STORE,k); if(remember) localStorage.setItem(KEY_STORE,k); else localStorage.removeItem(KEY_STORE); }
+function forgetKey(){ sessionStorage.removeItem(KEY_STORE); localStorage.removeItem(KEY_STORE); }
+function newRequestId(){ const b=new Uint8Array(16); crypto.getRandomValues(b); return Array.from(b,x=>x.toString(16).padStart(2,"0")).join(""); }
+const ERR_PT={insufficient_credits:"Créditos insuficientes",device_not_found:"Código não encontrado",invalid_device_code:"Código inválido",device_blocked:"Esta TV está bloqueada",already_lifetime:"Esta TV já tem vitalícia",owned_by_other_reseller:"Esta TV pertence a outro revendedor",duplicate_request:"Pedido já enviado",too_many_attempts:"Demasiadas tentativas. Espera um pouco.",too_many_requests:"Demasiados pedidos. Espera um pouco."};
 
 function toast(m,err){const t=$("toast");t.textContent=m;t.className="toast show"+(err?" err":"");setTimeout(()=>t.className="toast",2600);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
@@ -150,33 +156,57 @@ async function load(){
     }</tbody></table>`:'<p class="muted">Sem movimentos.</p>';
     show("panel");
   }catch(e){
-    if(e.status===401){ localStorage.removeItem(KEY_STORE); key=""; show("login"); toast("Chave inválida",true); }
+    if(e.status===401){ forgetKey(); key=""; show("login"); toast("Chave inválida",true); }
     else if(e.status===403){ show("login"); toast("Conta bloqueada — fala com o admin",true); }
     else toast(e.message,true);
   }
 }
+
+// Pedido pendente: o MESMO request_id é reutilizado ao repetir a mesma ativação (mesmo código e plano)
+// até haver uma resposta definitiva do servidor. Se a ativação foi feita mas a resposta se perdeu,
+// repetir não gasta outro crédito (o servidor responde "duplicate").
+const PENDING_KEY="mrsl_pending_activation";
+function normCode(c){ return String(c||"").replace(/[^0-9a-fA-F]/g,"").toUpperCase(); }
+function pendingFor(code,plan){
+  try{ const p=JSON.parse(localStorage.getItem(PENDING_KEY)||"null");
+       if(p && p.code===code && p.plan===plan && Date.now()-p.at<24*3600e3) return p.rid; }catch{}
+  return null;
+}
+function setPending(code,plan,rid){ try{ localStorage.setItem(PENDING_KEY,JSON.stringify({code,plan,rid,at:Date.now()})); }catch{} }
+function clearPending(){ try{ localStorage.removeItem(PENDING_KEY); }catch{} }
 
 async function activate(plan){
   const code=$("dev").value.trim();
   if(!code){ toast("Mete o código da TV",true); return; }
   const cost=plan==="lifetime"?2:1;
   if(!confirm(`Vais gastar ${cost} crédito(s) para ${plan==="lifetime"?"vitalícia":"1 ano"} em ${code}. Confirmar?`)) return;
+  const nc=normCode(code);
+  const rid=pendingFor(nc,plan)||newRequestId();
+  setPending(nc,plan,rid);
+  const btns=[$("actYear"),$("actLife")]; btns.forEach(b=>b.disabled=true);
   try{
-    const r=await api("/reseller-activate",{method:"POST",body:{device_code:code,plan}});
-    toast("Cliente ativado ✓");
+    const r=await api("/reseller-activate",{method:"POST",body:{device_code:code,plan,request_id:rid}});
+    clearPending();
+    toast(r.duplicate?"Já estava ativado ✓ (sem gastar outro crédito)":"Cliente ativado ✓");
     $("dev").value="";
     load();
   }catch(e){
-    toast(e.message==="insufficient_credits"?"Créditos insuficientes":(e.message==="device_not_found"?"Código não encontrado":e.message),true);
-  }
+    // Resposta definitiva (4xx): o servidor NÃO ativou -> esquece o pedido.
+    // Sem resposta / erro 5xx / pedido igual em curso (409 duplicate_request): pode ter sido feito ->
+    // guarda o request_id para a próxima tentativa.
+    const definitive=e.status>=400 && e.status<500 && e.message!=="duplicate_request";
+    if(definitive) clearPending();
+    toast(definitive?(ERR_PT[e.message]||e.message)
+      :"Sem resposta clara do servidor. Carrega outra vez em Ativar: não será cobrado duas vezes.",true);
+  }finally{ btns.forEach(b=>b.disabled=false); }
 }
 
-$("enter").onclick=()=>{ const k=$("key").value.trim(); if(!k){toast("Mete a chave",true);return;} key=k; localStorage.setItem(KEY_STORE,k); load(); };
+$("enter").onclick=()=>{ const k=$("key").value.trim(); if(!k){toast("Mete a chave",true);return;} key=k; saveKey(k,$("remember").checked); load(); };
 $("key").addEventListener("keydown",e=>{ if(e.key==="Enter") $("enter").click(); });
 $("actYear").onclick=()=>activate("annual");
 $("actLife").onclick=()=>activate("lifetime");
 $("refresh").onclick=load;
-$("logout").onclick=()=>{ localStorage.removeItem(KEY_STORE); key=""; $("key").value=""; show("login"); };
+$("logout").onclick=()=>{ forgetKey(); key=""; $("key").value=""; show("login"); };
 
 /* init */
 if(key) load(); else show("login");
