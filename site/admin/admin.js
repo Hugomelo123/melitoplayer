@@ -1,6 +1,7 @@
 // MelitoPlayer Admin — contas individuais, 2 passos obrigatórios, papéis admin/suporte.
 // O servidor valida tudo (requireStaff + aal2); a interface só esconde o que o papel não pode fazer.
-import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, fmtDate, fmtMoney, fmtNum, icon, normCode, skeleton, toast } from "/assets/core.js";
+import { ADMIN, PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=46dd5d11eb";
+import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, skeleton, toast } from "/assets/core.js?v=f1d8273775";
 
 const root = $("#root");
 let TOKEN = null, ROLE = "support";
@@ -35,7 +36,7 @@ async function api(action, body = {}) {
 }
 
 const loginShell = (inner) => `<main class="login"><div class="card">
-  <a class="brand" href="/"><img src="/assets/img/simbolo-m-96.webp" alt="" width="37" height="32"><span>MelitoPlayer</span><span class="role">Admin</span></a>${inner}</div></main>`;
+  <a class="brand" href="/"><img src="/assets/img/simbolo-m-96.webp" alt="" width="37" height="32"><span>MelitoPlayer</span><span class="role">Admin</span></a>${inner}${langSwitch()}</div></main>`;
 const eyeToggle = (inp, btn) => { $(btn).onclick = () => { const i = $(inp); const v = i.type === "password"; i.type = v ? "text" : "password"; $(btn).innerHTML = icon(v ? "eye-off" : "eye"); }; };
 
 // ───────── entrada: email + palavra-passe; o código 2FA só num dispositivo novo ─────────
@@ -107,8 +108,7 @@ async function renderEnroll(w) {
   const f = await Auth.enrollTotp(Auth.get().access);
   root.innerHTML = loginShell(`<form class="panel body grid" id="f">
     <h3>Ativar verificação em 2 passos</h3><p class="muted">Lê o código QR com uma aplicação de autenticação (Google Authenticator, Microsoft Authenticator, 1Password…) e escreve o código que aparece. Só se faz uma vez.</p>
-    <img alt="Código QR para a aplicação de autenticação" style="width:180px;height:180px;background:#fff;border-radius:8px;padding:8px;justify-self:center" src="${esc(f.totp.qr_code)}">
-    <details><summary class="faint" style="font-size:var(--t-sm)">Não consigo ler o QR</summary><div class="code-box" style="font-size:var(--t-sm);margin-top:8px">${esc(f.totp.secret)}</div></details>
+    ${totpBlock(f, Auth.get()?.email || "")}
     <div class="field"><label for="otp">Código</label><input class="input code" id="otp" inputmode="numeric" maxlength="6" required></div>
     ${trustBox()}
     <button class="btn primary block lg" id="go">Ativar e continuar</button></form>`);
@@ -233,7 +233,18 @@ async function boot() {
   TOKEN = await Auth.token();
   if (!TOKEN) return renderLogin();
   let w;
-  try { w = await rawApi("whoami"); } catch (e) { Auth.clear(); return renderLogin(e?.code ? errText(e.code) : ""); }
+  try { w = await rawApi("whoami"); } catch (e) {
+    // Conta de parceiro no mesmo browser: recusa legítima (403 not_staff). Não fecha a sessão dela.
+    if (e instanceof ApiError && e.code === "not_staff") {
+      root.innerHTML = `<main class="login"><div class="card"><div class="panel body grid">
+        <div class="notice bad">${icon("circle-alert")}<span>${esc(errText(e.code))}</span></div>
+        <button class="btn primary block" id="other">Entrar com outra conta</button>
+        <a class="btn block" href="/parceiros/painel/">Ir para o painel Partners</a></div></div></main>`;
+      $("#other").addEventListener("click", () => { Auth.clear(); renderLogin(); });
+      return;
+    }
+    Auth.clear(); return renderLogin(e?.code ? errText(e.code) : "");
+  }
   if (w.mfa === "aal1") return afterPassword();
   if (w.must_change_password) return renderChangePassword(true);
   ROLE = w.actor.role;
@@ -665,6 +676,7 @@ V.conta = async () => {
 };
 
 // Link de recuperação do email (#access_token=…&type=recovery) ou arranque normal.
+i18nDom({ fr: { ...PARTNERS.fr, ...ADMIN.fr }, en: { ...PARTNERS.en, ...ADMIN.en } }, PATTERNS);
 (() => {
   if (location.hash.includes("access_token=")) {
     const r = Auth.fromHash(location.hash);

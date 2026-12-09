@@ -1,4 +1,5 @@
 // MelitoPlayer — núcleo partilhado (site, portal, Partners, Admin). Sem dependências.
+import qrcode from "/assets/vendor/qrcode.js";
 // Segurança: nunca inserir texto do servidor/utilizador com innerHTML sem esc(); CSP sem scripts inline.
 
 export const CFG = Object.assign({ api: "/functions/v1", auth: "/auth/v1", anonKey: "", env: "dev" }, globalThis.MELITO_CONFIG || {});
@@ -29,7 +30,7 @@ const ERR = {
     password_change_required: "Escolhe primeiro a tua palavra-passe.", password_too_short: "A palavra-passe precisa de pelo menos 12 caracteres.",
     password_too_long: "A palavra-passe é demasiado longa.", password_too_common: "Essa palavra-passe é demasiado comum. Escolhe outra.",
     password_contains_email: "A palavra-passe não pode conter o teu email.", invalid_recovery_code: "Código de recuperação errado ou já usado.", forbidden: "Não tens permissão para isto.", too_many_attempts: "Demasiadas tentativas. Espera alguns minutos.",
-    blocked: "Conta suspensa. Fala com o suporte.", pending_approval: "A tua conta ainda está à espera de aprovação.", legacy_key_disabled: "As chaves antigas foram desligadas. Entra com email e palavra-passe.",
+    blocked: "Conta suspensa. Fala com o suporte.", no_partner_account: "Esta conta não está associada a nenhum parceiro. Entra com a conta de parceiro ou faz o registo em Tornar-me parceiro.", not_staff: "Esta conta não tem acesso ao Admin.", pending_approval: "A tua conta ainda está à espera de aprovação.", legacy_key_disabled: "As chaves antigas foram desligadas. Entra com email e palavra-passe.",
     invalid_device_code: "Código do aparelho inválido. Confirma os 12 caracteres que aparecem na TV.", device_not_found: "Este código não existe. Confirma o que aparece na TV.",
     device_blocked: "Este aparelho está bloqueado.", already_lifetime: "Este aparelho já tem licença vitalícia.", owned_by_other_reseller: "Este cliente pertence a outro parceiro.",
     insufficient_credits: "Créditos insuficientes.", reseller_blocked: "Conta suspensa.", network_suspended: "A rede do teu parceiro principal está suspensa.",
@@ -49,6 +50,7 @@ const ERR = {
     invalid_input: "Confirma os campos assinalados.", weak_password: "A palavra-passe tem de ter pelo menos 10 caracteres.",
     terms_required: "Tens de aceitar os termos.", already_partner: "Esta conta já tem um parceiro associado.", unknown_tier: "Pack inválido.",
     invalid_pair_key: "A chave tem 6 dígitos.", same_device: "As duas TVs são a mesma.", rate_limited: "Demasiados pedidos. Espera um pouco.",
+    stripe_unavailable: "Os pagamentos ainda não estão disponíveis. Tenta mais tarde ou fala connosco.",
   },
   fr: {
     invalid_device_code: "Code d’appareil invalide. Vérifiez les 12 caractères affichés sur la TV.", device_not_found: "Ce code n’existe pas. Vérifiez ce qu’affiche la TV.",
@@ -59,6 +61,14 @@ const ERR = {
     invalid_input: "Vérifiez les champs indiqués.", weak_password: "Le mot de passe doit comporter au moins 10 caractères.", terms_required: "Vous devez accepter les conditions.",
     already_partner: "Ce compte est déjà associé à un partenaire.", unknown_tier: "Pack invalide.", invalid_pair_key: "La clé comporte 6 chiffres.",
     same_device: "Les deux TV sont identiques.", rate_limited: "Trop de demandes. Patientez un peu.", already_lifetime: "Cet appareil a déjà une licence à vie.",
+    unauthorized: "Session invalide. Reconnectez-vous.", session_expired: "Votre session a expiré. Reconnectez-vous.", session_revoked: "Cette session a été fermée. Reconnectez-vous.",
+    mfa_required: "Entrez le code de votre application d’authentification.", mfa_step_up: "Confirmez avec le code de votre application d’authentification.",
+    password_change_required: "Vous devez d’abord changer votre mot de passe.", password_too_short: "Le mot de passe doit comporter au moins 10 caractères.",
+    password_too_long: "Le mot de passe est trop long.", password_too_common: "Ce mot de passe est trop courant. Choisissez-en un autre.",
+    password_contains_email: "Le mot de passe ne peut pas contenir votre e-mail.", invalid_recovery_code: "Code de récupération invalide.",
+    forbidden: "Vous n’avez pas l’autorisation pour cette action.", too_many_attempts: "Trop de tentatives. Réessayez plus tard.",
+    blocked: "Ce compte est bloqué. Contactez-nous.", no_partner_account: "Ce compte n’est associé à aucun partenaire. Connectez-vous avec le compte partenaire ou inscrivez-vous via Devenir partenaire.", not_staff: "Ce compte n’a pas accès à l’administration.", pending_approval: "Votre demande est en attente de validation.",
+    insufficient_credits: "Crédits insuffisants.", stripe_unavailable: "Les paiements ne sont pas encore disponibles. Réessayez plus tard ou contactez-nous.",
   },
   en: {
     invalid_device_code: "Invalid device code. Check the 12 characters shown on the TV.", device_not_found: "This code doesn’t exist. Check what the TV shows.",
@@ -69,6 +79,14 @@ const ERR = {
     invalid_input: "Check the highlighted fields.", weak_password: "The password must be at least 10 characters.", terms_required: "You need to accept the terms.",
     already_partner: "This account already has a partner.", unknown_tier: "Invalid pack.", invalid_pair_key: "The key has 6 digits.",
     same_device: "Both TVs are the same.", rate_limited: "Too many requests. Please wait a moment.", already_lifetime: "This device already has a lifetime licence.",
+    unauthorized: "Invalid session. Please sign in again.", session_expired: "Your session has expired. Please sign in again.", session_revoked: "This session was closed. Please sign in again.",
+    mfa_required: "Enter the code from your authenticator app.", mfa_step_up: "Confirm with the code from your authenticator app.",
+    password_change_required: "You need to change your password first.", password_too_short: "The password must be at least 10 characters.",
+    password_too_long: "The password is too long.", password_too_common: "That password is too common. Choose another one.",
+    password_contains_email: "The password can’t contain your email.", invalid_recovery_code: "Invalid recovery code.",
+    forbidden: "You don’t have permission for this action.", too_many_attempts: "Too many attempts. Try again later.",
+    blocked: "This account is blocked. Contact us.", no_partner_account: "This account isn’t linked to a partner. Sign in with the partner account or register under Become a partner.", not_staff: "This account has no Admin access.", pending_approval: "Your request is waiting for approval.",
+    insufficient_credits: "Not enough credits.", stripe_unavailable: "Payments aren’t available yet. Try again later or contact us.",
   },
 };
 const GENERIC = { pt: "Ocorreu um erro", fr: "Une erreur est survenue", en: "Something went wrong" };
@@ -175,5 +193,74 @@ export function confirmDlg({ title, body = "", ok = "Confirmar", cancel = "Cance
 }
 export const skeleton = (rows = 5) => Array.from({ length: rows }, () => `<div class="skeleton sk-row"></div>`).join("");
 export const emptyState = (ic, title, text = "", action = "") => `<div class="empty">${icon(ic)}<h4>${esc(title)}</h4>${text ? `<p>${esc(text)}</p>` : ""}${action}</div>`;
-export const errorState = (e, retryId = "") => `<div class="notice bad state-error"><span>${icon("circle-alert")} ${esc(errText(e?.code || "network"))}</span>${retryId ? `<button class="btn sm" id="${retryId}">${icon("refresh-cw", "sm")}Tentar de novo</button>` : ""}</div>`;
+export const errorState = (e, retryId = "") => `<div class="notice bad state-error"><span>${icon("circle-alert")} ${esc(errText(e?.code || "network"))}</span>${retryId ? `<button class="btn sm" id="${retryId}">${icon("refresh-cw", "sm")}${({ pt: "Tentar de novo", fr: "Réessayer", en: "Try again" })[lang()] || "Tentar de novo"}</button>` : ""}</div>`;
 export const busy = (btn, on) => { if (!btn) return; btn.toggleAttribute("disabled", on); btn.setAttribute("aria-busy", on ? "true" : "false"); };
+
+// ───────── tradução dos painéis (Partners/Admin) ─────────
+// Os painéis desenham-se em português; aqui cada texto visível (e placeholder/title/aria-label) é trocado pela
+// tradução exata do dicionário, também nos desenhos seguintes (MutationObserver). Português fica como está.
+export function panelLang() {
+  let l = "pt";
+  try { l = (localStorage.getItem("mp-lang") || navigator.language || "pt").slice(0, 2); } catch { /* sem armazenamento */ }
+  l = ["pt", "fr", "en"].includes(l) ? l : "pt";
+  document.documentElement.lang = l;
+  return l;
+}
+export function i18nDom(dicts, patterns = []) {
+  const L = panelLang(); const d = dicts[L]; if (!d) return;
+  const col = L === "fr" ? 1 : 2;
+  const pats = patterns.map((p) => [new RegExp(p[0]), p[col]]);
+  const tr = (s) => {
+    const t = s.trim(); if (!t) return null;
+    if (d[t] != null) return s.replace(t, d[t]);
+    for (const [re, to] of pats) if (re.test(t)) return s.replace(t, t.replace(re, to));
+    return null;
+  };
+  const attrs = ["placeholder", "title", "aria-label"];
+  const visit = (root) => {
+    if (root.nodeType === 3) { const v = tr(root.nodeValue); if (v != null && v !== root.nodeValue) root.nodeValue = v; return; }
+    if (root.nodeType !== 1 || root.tagName === "SCRIPT" || root.tagName === "STYLE") return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    for (let n = root; n; n = w.nextNode()) {
+      if (n.nodeType === 3) { if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.tagName)) continue; const v = tr(n.nodeValue); if (v != null && v !== n.nodeValue) n.nodeValue = v; continue; }
+      for (const a of attrs) { const x = n.getAttribute(a); if (x) { const v = tr(x); if (v != null && v !== x) n.setAttribute(a, v); } }
+    }
+  };
+  visit(document.body);
+  new MutationObserver((ms) => {
+    for (const m of ms) {
+      if (m.type === "characterData") visit(m.target);
+      else m.addedNodes.forEach(visit);
+    }
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+/** Escolha de língua nos painéis: guarda e volta a desenhar. */
+export const langSwitch = () => `<div class="langs" style="display:flex;gap:12px;justify-content:center;margin-top:14px">${["pt", "fr", "en"].map((l) => `<button type="button" class="btn sm ${lang() === l ? "primary" : "ghost"}" data-lang="${l}">${l.toUpperCase()}</button>`).join("")}</div>`;
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-lang]"); if (!b) return;
+  try { localStorage.setItem("mp-lang", b.dataset.lang); } catch { /* sem armazenamento */ }
+  location.reload();
+});
+
+/** QR desenhado aqui (SVG em linha, sem imagens externas nem data: URLs). Fundo branco e margem de 4 módulos. */
+export function qrSvg(text, px = 200) {
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 4, t = n + 2 * m; let d = "";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+  return `<svg class="qr" role="img" aria-label="QR" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${t} ${t}" width="${px}" height="${px}" shape-rendering="crispEdges" style="background:#fff;border-radius:8px;display:block;justify-self:center"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+/** Chave do 2FA em grupos de 4, para escrever à mão. */
+export const groupSecret = (s) => String(s || "").replace(/\s+/g, "").replace(/(.{4})/g, "$1 ").trim();
+/** QR + alternativa manual para ativar o 2FA (resposta do Supabase em /factors). */
+export function totpBlock(f, who = "") {
+  const sec = f?.totp?.secret || "";
+  const uri = f?.totp?.uri || `otpauth://totp/MelitoPlayer${who ? ":" + encodeURIComponent(who) : ""}?secret=${sec}&issuer=MelitoPlayer`;
+  let qr = ""; try { qr = qrSvg(uri, 200); } catch { /* sem QR: fica só a chave */ }
+  return `${qr}<details class="totp-manual"${qr ? "" : " open"}><summary class="faint" style="font-size:var(--t-sm)">Não consigo ler o QR</summary>
+    <p class="faint" style="font-size:var(--t-sm);margin:8px 0">Na aplicação de autenticação escolhe "Introduzir chave" e escreve esta chave. Tipo: baseado no tempo, 6 dígitos.</p>
+    <div class="row" style="gap:8px;align-items:center"><div class="code-box grow" style="font-size:var(--t-sm);letter-spacing:.04em">${esc(groupSecret(sec))}</div><button type="button" class="btn sm ghost" data-copy-secret="${esc(sec)}">Copiar</button></div></details>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-copy-secret]"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copySecret); toast("Copiado.", "ok"); } catch { toast("Não deu para copiar.", "bad"); }
+});

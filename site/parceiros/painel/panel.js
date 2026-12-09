@@ -1,7 +1,8 @@
 // MelitoPlayer Partners — painel único para parceiros principais, subs e Distributor.
 // Todas as permissões são validadas no servidor; aqui só se adapta a interface ao papel.
-import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, fmtDate, fmtMoney, fmtNum, icon, normCode, rid, skeleton, toast } from "/assets/core.js";
-import * as V from "/assets/vault.js";
+import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, rid, skeleton, toast } from "/assets/core.js?v=f1d8273775";
+import { PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=46dd5d11eb";
+import * as V from "/assets/vault.js?v=a6eeef6871";
 
 const root = $("#root");
 let ME = null;           // resposta de "me"
@@ -31,6 +32,7 @@ function renderLogin(msg = "") {
       <div class="row" style="justify-content:space-between"><a href="/conta/recuperar/">Esqueci-me da palavra-passe</a><button type="button" class="btn ghost sm" id="legacy">Tenho uma chave de acesso</button></div>
     </form>
     <p class="faint" style="text-align:center;font-size:var(--t-xs)">Ainda não és parceiro? <a href="/parceiros/">Conhece o programa</a></p>
+    ${langSwitch()}
   </div></main>`;
   $("#pweye").onclick = () => { const i = $("#pw"); const v = i.type === "password"; i.type = v ? "text" : "password"; $("#pweye").innerHTML = icon(v ? "eye-off" : "eye"); };
   $("#f-login").onsubmit = async (e) => {
@@ -70,7 +72,24 @@ function renderMfa(factorId) {
 async function boot() {
   TOKEN = await Auth.token();
   if (!TOKEN) return renderLogin();
-  ME = await api("me");
+  try { ME = await api("me"); }
+  catch (e) {
+    // Conta sem parceiro (ex.: a conta do Admin no mesmo browser), pedido pendente ou suspenso: o servidor
+    // recusa com 403 e o painel ficava em branco. Explica sem fechar a sessão (que pode ser a do Admin):
+    // só sai se a pessoa escolher entrar com outra conta.
+    if (e instanceof ApiError && e.status === 403) {
+      root.innerHTML = `<main class="login"><div class="card"><div class="panel body grid">
+        <div class="notice bad">${icon("circle-alert")}<span>${esc(errText(e.code))}</span></div>
+        <button class="btn primary block" id="other">Entrar com outra conta</button>
+        <a class="btn block" href="/admin/">Ir para o Admin</a>
+        <a class="btn block" href="/parceiros/registo/">Tornar-me parceiro</a></div></div></main>`;
+      $("#other").addEventListener("click", () => { Auth.clear(); renderLogin(); });
+      return;
+    }
+    root.innerHTML = errorState(e, "boot-retry");
+    $("#boot-retry")?.addEventListener("click", () => location.reload());
+    return;
+  }
   shell();
   route();
   refreshBell();
@@ -880,7 +899,7 @@ VIEWS.conta = async () => {
       const f = await Auth.enrollTotp(Auth.get().access);
       const d = document.createElement("dialog"); d.className = "dlg";
       d.innerHTML = `<form method="dialog"><header><h3>Verificação em 2 passos</h3></header><div class="body"><p class="muted">Lê o código com a tua aplicação de autenticação e escreve o código de 6 dígitos.</p>
-        <img alt="Código QR" style="width:200px;height:200px;background:#fff;border-radius:8px;padding:8px" src="${esc(f.totp?.qr_code || "")}"><div class="code-box">${esc(f.totp?.secret || "")}</div>
+        <div class="grid" style="gap:10px;justify-items:center">${totpBlock(f, ME?.account?.email || "")}</div>
         <input class="input code" id="otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></div><footer><button class="btn ghost" value="cancel">Cancelar</button><button class="btn primary" value="ok">Confirmar</button></footer></form>`;
       document.body.append(d); d.showModal();
       d.addEventListener("close", async () => { if (d.returnValue === "ok") { try { await Auth.verifyTotp(Auth.get().access, f.id, $("#otp", d).value); toast("Verificação em 2 passos ativa.", "ok"); } catch { toast("Código errado.", "bad"); } } d.remove(); });
@@ -888,4 +907,5 @@ VIEWS.conta = async () => {
   };
 };
 
+i18nDom({ fr: PARTNERS.fr, en: PARTNERS.en }, PATTERNS);
 boot().catch((e) => { Auth.clear(); renderLogin(e?.code ? errText(e.code) : ""); });

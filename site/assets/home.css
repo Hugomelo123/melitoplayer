@@ -193,3 +193,4 @@
   .pg-home .site-head .brand span { font-size: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { .home .btn { transition: none; } }
+.home .partner-grid > .state-error { grid-column: 1 / -1; }

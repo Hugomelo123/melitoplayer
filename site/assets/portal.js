@@ -1,8 +1,8 @@
 // Portal do cliente e páginas de conta. Sem conta de cliente: a "sessão" é o código da TV + chave de 6 dígitos.
 // As listas são cifradas aqui (libsodium sealed box com a chave pública da TV); o servidor nunca as vê.
-import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errText, esc, fmtDate, fmtMoney, icon, normCode } from "/assets/core.js";
-import { publicInfo, t } from "/assets/site.js?v=5eb3a305bc";
-import { sealForTv } from "/assets/vault.js";
+import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errorState, errText, esc, fmtDate, fmtMoney, icon, normCode } from "/assets/core.js?v=f1d8273775";
+import { publicInfo, t } from "/assets/site.js?v=44a01b401d";
+import { sealForTv } from "/assets/vault.js?v=a6eeef6871";
 
 const page = document.body.className.replace(/^pg-/, "");
 const qs = new URLSearchParams(location.search);
@@ -152,6 +152,9 @@ if (page === "parceiros-registo") {
     $("#tier").innerHTML = i.tiers.map((p) => `<option value="${esc(p.code)}" ${p.code === pick ? "selected" : ""} data-appr="${p.requires_approval}">${esc(p.name)}</option>`).join("");
     const sync = () => { $("#distn").hidden = $("#tier").selectedOptions[0]?.dataset.appr !== "true"; };
     $("#tier").onchange = sync; sync();
+  }).catch(() => {   // sem a lista de packs não se pode escolher: diz porquê em vez de deixar o campo vazio
+    out.innerHTML = errorState({ code: "network" }, "tiers-retry");
+    $("#tiers-retry")?.addEventListener("click", () => location.reload());
   });
   const apply = async (token, data) => {
     const r = await call("partner-apply", data, { token });

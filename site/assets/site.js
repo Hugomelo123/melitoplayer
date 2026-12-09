@@ -1,5 +1,5 @@
 // Site público: menu, valores comerciais vindos da base de dados, packs, capturas e estado dos serviços.
-import { $, $$, CFG, call, esc, fmtMoney, fmtNum, icon } from "/assets/core.js";
+import { $, $$, CFG, call, errorState, esc, fmtMoney, fmtNum, icon } from "/assets/core.js?v=f1d8273775";
 
 export const T = JSON.parse(document.getElementById("t")?.textContent || "{}");
 export const t = (k) => T[k] ?? k;
@@ -24,7 +24,11 @@ publicInfo().then((i) => {
   const em = $("[data-support=email]"); if (em && i.support?.email) em.href = `mailto:${i.support.email}`;
   const wa = $("[data-support=whatsapp]"); if (wa && i.support?.whatsapp) wa.href = `https://wa.me/${i.support.whatsapp.replace(/[^0-9]/g, "")}`;
   renderPacks(i);
-}).catch(() => { /* fica o valor por omissão; a página continua utilizável */ });
+}).catch(() => {
+  // Preços: fica o valor por omissão. Packs de parceiros: em vez de cartões vazios para sempre, diz o que se passa.
+  const box = $("#packs");
+  if (box) { box.innerHTML = errorState({ code: "network" }, "packs-retry"); $("#packs-retry")?.addEventListener("click", () => location.reload()); }
+});
 
 function renderPacks(i) {
   const box = $("#packs"); if (!box) return;
