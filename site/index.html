@@ -1,62 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MelitoPlayer — Em manutenção</title>
-<meta name="description" content="O MelitoPlayer está em manutenção. Em breve disponível. Queres ser pioneiro? Contacta +352 691 200 705.">
-<link rel="icon" href="/logo.jpg">
-<style>
-  :root { --bg:#0C0D0F; --surface:#15171A; --line:#2A2D33; --text:#EDE8DF; --muted:#A7A29A; --accent:#E9B464; }
-  * { box-sizing:border-box; margin:0; }
-  html, body { height:100%; }
-  body {
-    background:var(--bg); color:var(--text);
-    font-family:"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    display:flex; align-items:center; justify-content:center; padding:32px 20px;
-    -webkit-font-smoothing:antialiased;
-  }
-  main { width:100%; max-width:520px; text-align:center; }
-  img.logo { width:84px; height:84px; border-radius:20px; object-fit:cover; border:1px solid var(--line); }
-  .status {
-    display:inline-flex; align-items:center; gap:8px; margin-top:28px;
-    padding:6px 14px; border:1px solid var(--line); border-radius:999px;
-    color:var(--muted); font-size:14px;
-  }
-  .status i { width:8px; height:8px; border-radius:50%; background:var(--accent); display:block; }
-  h1 { font-size:clamp(34px, 7vw, 48px); line-height:1.1; font-weight:700; letter-spacing:-0.02em; margin-top:20px; }
-  p.lead { color:var(--muted); font-size:18px; line-height:1.55; margin-top:14px; }
-  .card { margin-top:36px; padding:28px 24px; background:var(--surface); border:1px solid var(--line); border-radius:18px; }
-  .card h2 { font-size:22px; font-weight:600; }
-  .card p { color:var(--muted); font-size:16px; line-height:1.5; margin-top:8px; }
-  .phone { display:block; margin-top:18px; font-size:26px; font-weight:700; letter-spacing:0.02em; color:var(--text); text-decoration:none; }
-  .actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:20px; }
-  .btn { display:inline-block; padding:14px 22px; border-radius:12px; font-weight:600; font-size:16px; text-decoration:none; }
-  .btn.primary { background:var(--accent); color:#0C0D0F; }
-  .btn.ghost { border:1px solid var(--line); color:var(--text); }
-  .btn:focus-visible, .phone:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
-  footer { margin-top:40px; color:#8A857D; font-size:13px; }
-  footer a { color:#8A857D; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MelitoPlayer — leitor para Android TV e Fire TV</title>
+<meta name="description" content="Leitor para Android TV e Fire TV. Adicionas a tua lista no telemóvel e a TV recebe-a cifrada.">
+<meta name="theme-color" content="#0b0c0e">
+<meta property="og:title" content="MelitoPlayer — leitor para Android TV e Fire TV"><meta property="og:description" content="Leitor para Android TV e Fire TV. Adicionas a tua lista no telemóvel e a TV recebe-a cifrada."><meta property="og:locale" content="pt_PT">
+<meta property="og:image" content="https://melitoplayer.com/assets/img/og-melitoplayer-1200x630.jpg">
+<link rel="canonical" href="https://melitoplayer.com/"><link rel="alternate" hreflang="pt" href="https://melitoplayer.com/"><link rel="alternate" hreflang="fr" href="https://melitoplayer.com/fr/"><link rel="alternate" hreflang="en" href="https://melitoplayer.com/en/">
+<link rel="icon" href="/assets/img/icon-64.png"><link rel="apple-touch-icon" href="/assets/img/icon-192.png">
+<link rel="preload" href="/assets/fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ds.css"><link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/config.js"></script>
+<script type="application/json" id="t">{"code": "Código da TV", "key": "Chave", "check": "Ver estado", "checking": "A verificar…", "lic_trial": "Teste gratuito", "lic_annual": "Licença anual", "lic_lifetime": "Licença vitalícia", "lic_none": "Sem licença ativa", "until": "até", "blocked": "Este aparelho está bloqueado. Fala com o suporte.", "buy_annual": "Comprar 1 ano", "buy_lifetime": "Comprar vitalícia", "renew_annual": "Renovar 1 ano", "email_opt": "Email para o recibo (opcional)", "partner_title": "Este aparelho foi ativado por um parceiro", "partner_text": "Para renovar ou pedir ajuda, fala com quem te ativou a TV.", "partner_contact": "Contactar por WhatsApp", "partner_email": "Enviar email", "partner_direct": "Prefiro comprar diretamente", "partner_confirm": "Ao comprar diretamente, a TV deixa de estar associada a este parceiro. O parceiro é avisado. Confirmas?", "confirm": "Confirmar", "cancel": "Cancelar", "paid_ok": "Pagamento recebido. A licença fica ativa na TV em menos de um minuto.", "connect": "Ligar à TV", "connected": "Ligado à TV", "lists": "Listas nesta TV", "no_lists": "Ainda não há listas.", "add": "Adicionar lista", "edit": "Alterar", "delete": "Apagar", "save": "Enviar para a TV", "name": "Nome da lista", "server": "Servidor", "user": "Utilizador", "pass": "Palavra-passe", "m3u_url": "Endereço M3U", "epg": "Endereço do guia (EPG, opcional)", "enc_note": "Cifrado neste dispositivo antes de sair. O servidor não consegue ler.", "st_sending": "À espera da TV", "st_received": "Recebida", "st_on_tv": "Configurada na TV", "st_decrypt_failed": "Falha de decifragem — pede uma chave nova na TV", "st_config_failed": "Falha de configuração na TV", "st_deleting": "A apagar na TV", "st_expired": "Expirou", "del_confirm": "Apagar esta lista da TV?", "transfer_go": "Transferir licença", "transfer_ok": "Licença transferida. A TV antiga perde-a na próxima verificação.", "set_pw": "Definir palavra-passe", "pw_new": "Nova palavra-passe (10+ caracteres)", "pw_ok": "Palavra-passe guardada.", "link_invalid": "O link expirou ou já foi usado. Pede outro.", "recover_sent": "Se existir uma conta com esse email, enviámos um link.", "apply_ok_pending": "Pedido recebido. Vais receber resposta da equipa comercial.", "apply_ok_active": "Conta de parceiro criada. Já podes entrar no painel.", "check_email": "Confirma o teu email: enviámos um link. Depois de o abrires, o pedido é enviado.", "ok": "Operacional", "down": "Com problemas", "per_year": "por ano", "once": "pagamento único", "credits": "créditos", "per_credit": "por crédito", "min_topup": "recarga mínima", "subs": "sub-revendedores", "subs_custom": "sub-revendedores (limite definido contigo)", "approval": "Adesão com aprovação", "contact_sales": "Contactar departamento comercial", "start": "Começar", "b_white_label": "Marca branca", "first_buy": "1.ª compra", "b_brand_preview": "Pré-visualização da marca", "b_priority_support": "Suporte prioritário", "b_whatsapp_direct": "WhatsApp direto", "b_early_access": "Acesso antecipado", "b_custom_conditions": "Condições personalizadas", "b_network_reports": "Relatórios de toda a rede", "dns": "servidores guardados"}</script>
+<script type="module" src="/assets/site.js"></script>
 </head>
-<body>
-<main>
-  <img class="logo" src="/logo.jpg" alt="MelitoPlayer">
-  <div class="status"><i></i>Em manutenção</div>
-  <h1>Em breve disponível</h1>
-  <p class="lead">Estamos a preparar o MelitoPlayer. Voltamos muito em breve.</p>
-
-  <section class="card">
-    <h2>Queres ser pioneiro?</h2>
-    <p>Fala connosco e garante já o teu acesso.</p>
-    <a class="phone" href="tel:+352691200705">+352 691 200 705</a>
-    <div class="actions">
-      <a class="btn primary" href="https://wa.me/352691200705?text=Ol%C3%A1!%20Quero%20ser%20pioneiro%20no%20MelitoPlayer." rel="noopener">Falar no WhatsApp</a>
-      <a class="btn ghost" href="tel:+352691200705">Ligar</a>
-    </div>
-  </section>
-
-  <footer>© MelitoPlayer · <a href="/legal">Informação legal</a></footer>
-</main>
+<body class="pg-home">
+<a class="skip" href="#main">Saltar para o conteúdo</a>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="/"><img src="/assets/img/simbolo-m-96.webp" alt="" width="37" height="32"><span>MelitoPlayer</span></a>
+  <nav class="site-nav" aria-label="Principal"><a href="/produto/">Produto</a><a href="/downloads/">Downloads</a><a href="/parceiros/">Parceiros</a><a href="/suporte/">Suporte</a><a href="/faq/">FAQ</a></nav>
+  <div class="head-end"><details class="lang"><summary aria-label="Idioma / Langue / Language"><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-globe"></use></svg><span>PT</span><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-chevron-down"></use></svg></summary><div class="lang-menu"><a href="/" hreflang="pt" lang="pt" aria-current=true>Português</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/en/" hreflang="en" lang="en">English</a></div></details><a class="btn sm outline hide-sm" href="/parceiros/painel/">Entrar</a><a class="btn sm primary hide-xs" href="/ativar/">Ativar</a>
+  <button class="btn sm ghost menu-btn icon-only" aria-expanded="false" aria-controls="mnav"><svg class="icon " aria-hidden="true"><use href="/assets/icons.svg#i-menu"></use></svg><span class="sr-only">Menu</span></button></div></div>
+  <nav class="mnav" id="mnav" hidden><a href="/produto/">Produto</a><a href="/downloads/">Downloads</a><a href="/parceiros/">Parceiros</a><a href="/suporte/">Suporte</a><a href="/faq/">FAQ</a><a href="/ativar/">Ativar</a><a href="/parceiros/painel/">Entrar como parceiro</a></nav></header>
+<main id="main">
+<section class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy"><h1><span>A tua lista entra pelo telemóvel.</span><span class="hl">Na TV, só carregas em ver.</span></h1><p class="lead">O MelitoPlayer é um leitor para Android TV e Fire TV. Escreves a lista no telemóvel ou no computador e a TV recebe-a cifrada. Nada de teclados no comando.</p>
+    <div class="row"><a class="btn primary lg" href="/downloads/"><span>Experimenta <span data-v="trial_days">30</span> dias grátis</span><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-arrow-right"></use></svg></a><a class="btn lg outline" href="/listas/">Já tenho a app</a></div>
+    <p class="okline"><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>Sem conta nem cartão.</span></p></div>
+  <figure class="hero-art"><div class="tv"><div class="tv-glass" data-capture-tv="hero"><div class="tv-screen fallback" aria-hidden="true"><div class="tv-bar"><img src="/assets/img/icon-64.png" alt=""><span>Adicionar lista</span></div>
+      <div class="tv-pair"><span class="pl">Código da TV</span><span class="pc">A4:7F:2C:91:E0:3B</span><span class="pl">Chave</span><span class="pk">482 913</span><span class="pg">Abre melitoplayer.com/listas no telemóvel</span></div></div></div><div class="tv-stand"></div></div>
+    <figcaption>É isto que a TV mostra em “Adicionar lista”.</figcaption></figure>
+</div></section>
+<section class="platforms" aria-label="Android TV, Google TV, Fire TV"><div class="wrap">
+  <span><svg class="icon " aria-hidden="true"><use href="/assets/icons.svg#i-tv"></use></svg>Android TV</span><span><svg class="icon " aria-hidden="true"><use href="/assets/icons.svg#i-monitor"></use></svg>Google TV</span><span><svg class="icon " aria-hidden="true"><use href="/assets/icons.svg#i-tv-minimal"></use></svg>Fire TV</span></div></section>
+<section class="band"><div class="wrap"><div class="center-head"><h2>Tudo o que precisas num só leitor</h2><p class="muted">Simples de usar no sofá, sério por dentro.</p></div>
+  <ul class="feat6"><li><svg class="icon xl" aria-hidden="true"><use href="/assets/icons.svg#i-layers"></use></svg><h3>Várias listas</h3><p>Xtream Codes e M3U, geridas no site.</p></li><li><svg class="icon xl" aria-hidden="true"><use href="/assets/icons.svg#i-lock"></use></svg><h3>Listas cifradas</h3><p>Cifradas no teu telemóvel. O servidor não as lê.</p></li><li><svg class="icon xl" aria-hidden="true"><use href="/assets/icons.svg#i-tv"></use></svg><h3>Feito para o comando</h3><p>Setas e OK. O foco nunca se perde.</p></li><li><svg class="icon xl" aria-hidden="true"><use href="/assets/icons.svg#i-monitor-smartphone"></use></svg><h3>Transferência de licença</h3><p>Muda de TV até <span data-v="transfers">2</span> vezes por ano.</p></li><li><svg class="icon xl" aria-hidden="true"><use href="/assets/icons.svg#i-download"></use></svg><h3>Atualizações automáticas</h3><p>A app avisa quando há versão nova.</p></li><li><svg class="icon xl" aria-hidden="true"><use href="/assets/icons.svg#i-headset"></use></svg><h3>Suporte</h3><p>Por email e WhatsApp.</p></li></ul></div></section>
+<section class="band"><div class="wrap split2 show">
+  <div class="capture-slot tvslot" data-capture="showcase"></div>
+  <div><h2>Uma experiência completa na tua TV</h2><p class="lead">Direto, filmes e séries organizados por categoria, com pesquisa e guia de programação quando a lista o traz.</p><ul class="checks"><li><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>Retoma onde paraste</span></li><li><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>Faixas de áudio e legendas</span></li><li><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>Texto legível a 3 metros</span></li></ul></div></div></section>
+<section class="band" id="preco"><div class="wrap price-layout">
+  <div><h2>Começa agora, sem custo</h2><p class="lead">Experimenta o MelitoPlayer durante <span data-v="trial_days">30</span> dias, sem compromisso. Se comprares antes do fim, não perdes os dias que faltam.</p></div>
+  <div class="price-card"><div class="pc-head"><span>Anual</span><svg class="icon lg" aria-hidden="true"><use href="/assets/icons.svg#i-calendar-days"></use></svg></div><span class="p-val"><span data-v="annual">—</span></span>
+    <ul class="checks sm"><li><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>1 TV</span></li><li><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>Transferência até <span data-v="transfers">2</span> vezes por ano</span></li></ul><a class="btn primary block" href="/ativar/">Ativar anual</a></div>
+  <div class="price-card"><div class="pc-head"><span>Vitalícia</span><svg class="icon lg" aria-hidden="true"><use href="/assets/icons.svg#i-infinity"></use></svg></div><span class="p-val"><span data-v="lifetime">—</span></span>
+    <ul class="checks sm"><li><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>1 TV</span></li><li><svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-check"></use></svg><span>Transferência até <span data-v="transfers">2</span> vezes por ano</span></li></ul><a class="btn outline block" href="/ativar/">Ativar vitalícia</a></div>
+</div></section>
+<section class="band"><div class="wrap part-layout">
+  <div><p class="label-blue">Programa de parceiros</p><h2>Torna-te parceiro do MelitoPlayer</h2><p class="muted">Para lojas e instaladores: ativas clientes com créditos, configuras a lista no mesmo passo e, a partir do Master, pões a tua marca na app.</p><a class="btn outline" href="/parceiros/">Ver o programa completo<svg class="icon sm" aria-hidden="true"><use href="/assets/icons.svg#i-chevron-right"></use></svg></a></div>
+  <div id="packs" class="packs compact" data-register="/parceiros/registo/" data-sales="/contacto/?assunto=distribuidor"><div class="skeleton" style="height:200px"></div></div>
+</div></section>
+<section class="wrap note-line"><p class="faint">O MelitoPlayer não vende nem inclui canais ou listas. Usas a lista que já tens.</p></section></main>
+<footer class="site-foot"><div class="wrap">
+  <div class="foot-top"><a class="brand" href="/"><img src="/assets/img/simbolo-m-96.webp" alt="" width="32" height="28"><span>MelitoPlayer</span></a><div class="foot-cols"><div><h4>Produto</h4><a href="/produto/">Produto</a><a href="/downloads/">Downloads</a><a href="/ativar/">Ativar</a><a href="/listas/">Gerir listas</a><a href="/transferir/">Transferir licença</a></div><div><h4>Parceiros</h4><a href="/parceiros/">Programa</a><a href="/parceiros/registo/">Tornar-me parceiro</a><a href="/parceiros/painel/">Entrar como parceiro</a></div><div><h4>Ajuda</h4><a href="/suporte/">Suporte</a><a href="/faq/">FAQ</a><a href="/estado/">Estado dos serviços</a><a href="/contacto/">Contacto e abusos</a></div><div><h4>Legal</h4><a href="/termos/">Termos</a><a href="/privacidade/">Privacidade</a><a href="/reembolso/">Reembolsos</a></div></div></div>
+  <div class="foot-end"><p class="faint">O MelitoPlayer é um leitor de vídeo. Não fornece canais, listas nem conteúdos.</p><nav class="langs" aria-label="Idioma / Langue / Language"><a href="/" hreflang="pt" lang="pt" aria-current=true>Português</a><a href="/fr/" hreflang="fr" lang="fr">Français</a><a href="/en/" hreflang="en" lang="en">English</a></nav></div></div></footer>
 </body>
 </html>

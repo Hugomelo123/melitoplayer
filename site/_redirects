@@ -1,0 +1,7 @@
+/admin.html        /admin/               301
+/revendedor        /parceiros/painel/    301
+/revendedor.html   /parceiros/painel/    301
+/portal            /ativar/              301
+/portal/*          /ativar/              301
+/legal.html        /termos/              301
+/listas.html       /listas/              301
