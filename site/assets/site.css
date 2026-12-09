@@ -35,7 +35,7 @@ main { min-height: 60vh; }
   background: radial-gradient(900px 480px at 78% 40%, rgba(26, 134, 240, .16), transparent 65%), radial-gradient(600px 400px at 95% 85%, rgba(242, 184, 92, .07), transparent 70%), var(--bg); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
 .hero h1 { font-size: clamp(2.3rem, 4.3vw, 3.6rem); line-height: 1.03; letter-spacing: -.04em; }
-.hero h1 span { display: block; }
+.hero h1 span { display: block; text-wrap: balance; }
 .hero h1 .hl { color: #3d9bff; }
 .hero-copy { display: grid; gap: 22px; }
 .okline { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: var(--t-sm); }
@@ -71,7 +71,7 @@ main { min-height: 60vh; }
 .show-photo img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
 @media (max-width: 1199px) {
   .hero-photo { min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
-  .hero-photo .hero-bg { position: relative; order: 2; inset: auto; z-index: 0; aspect-ratio: 4 / 3; width: 100%; max-width: 860px; margin: 0 auto;
+  .hero-photo .hero-bg { position: relative; order: 2; inset: auto; z-index: 0; aspect-ratio: 4 / 5; width: 100%; max-width: 520px; margin: 0 auto;
     -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%); }
   .hero-photo .hero-bg img { object-position: 50% 50%; }
   .hero-photo::before { display: none; }
@@ -203,7 +203,6 @@ details.faq p { color: var(--text-2); margin-top: 10px; }
   .price-layout { grid-template-columns: 1fr; }
   .part-layout > div:first-child { grid-template-columns: 1fr; }
   .part-layout > div:first-child > .btn { grid-column: 1; grid-row: auto; justify-self: start; }
-  .part-layout .packs.compact { display: none; }   /* no telemóvel, a página Parceiros mostra os packs */
   .steps3, .feats { grid-template-columns: 1fr; gap: 24px; }
   .foot-top { grid-template-columns: 1fr; }
   .foot-cols { grid-template-columns: 1fr 1fr; }
@@ -211,6 +210,92 @@ details.faq p { color: var(--text-2); margin-top: 10px; }
 }
 @media (max-width: 420px) {
   .hide-xs { display: none; }
-  .packs.compact { grid-template-columns: 1fr; }
-  .packs.compact .pack:last-child { grid-column: auto; }
+}
+
+/* Galeria de capturas reais: só telemóvel e tablet (no computador as fotografias já mostram a app em grande). */
+.shots-wrap { display: none; }
+
+/* ───────── Telemóvel (mobile-first): composição própria, não uma versão encolhida do computador ───────── */
+@media (max-width: 860px) {
+  .band { padding: 52px 0; }
+  h2 { font-size: clamp(1.6rem, 7.2vw, 2rem); line-height: 1.12; letter-spacing: -.03em; text-wrap: balance; }
+  .lead { font-size: 1.0625rem; line-height: 1.6; }
+
+  /* Herói: texto primeiro, depois a TV em grande (enquadramento 4:5 próprio), a toda a largura. */
+  .hero-photo .hero-grid { padding: 30px 0 4px; grid-template-columns: minmax(0, 1fr); }
+  .hero-photo h1 { font-size: clamp(2rem, 9.4vw, 2.6rem); line-height: 1.04; letter-spacing: -.035em; }
+  .hero-photo .hero-copy { gap: 0; }
+  .hero-photo .lead { margin-top: 16px; font-size: 1.0625rem; }
+  .hero-photo .hero-copy .row { margin-top: 24px; gap: 10px; }
+  .hero-photo .hero-copy .btn { min-height: 52px; font-size: 1.0625rem; }
+  .hero-photo .okline { margin-top: 14px; justify-content: center; }
+  .hero-photo .hero-bg { max-width: none; width: 100%; margin: 6px 0 0; aspect-ratio: 4 / 5;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 86%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 86%, transparent 100%); }
+  .hero-cap { margin-top: -6px; padding: 0 20px 28px; font-size: 12.5px; line-height: 1.45; }
+
+  /* Plataformas: três colunas iguais, ícone por cima. */
+  .platforms .wrap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 14px 0; }
+  .platforms span { display: grid; justify-items: center; gap: 6px; font-size: 13px; text-align: center; }
+
+  /* Funcionalidades: lista legível, ícone em mosaico à esquerda. */
+  .center-head { text-align: left; justify-items: start; margin-bottom: 22px; }
+  .feat6 { grid-template-columns: 1fr; gap: 0; }
+  .feat6 li { grid-template-columns: 44px minmax(0, 1fr); justify-items: start; text-align: left; column-gap: 14px; row-gap: 2px;
+    padding: 16px 0; border-left: 0; border-top: 1px solid var(--line); }
+  .feat6 li:first-child { border-top: 0; padding-top: 4px; }
+  .feat6 .icon { grid-row: span 2; width: 44px; height: 44px; padding: 10px; margin: 0; border-radius: 12px; background: rgba(10, 116, 220, .12); }
+  .feat6 h3 { font-size: 1.0625rem; }
+  .feat6 p { font-size: .9375rem; }
+
+  /* Experiência: a TV a toda a largura (enquadramento próprio), depois o texto. */
+  .split2.show { gap: 24px; }
+  .show-photo { margin: 0 -16px; }
+  .show-photo img { border-radius: 0; border: 0; box-shadow: none;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 88%, transparent 100%); }
+  .show .checks { margin-top: 20px; gap: 12px; }
+
+  /* Capturas reais em carrossel com o cartão seguinte a espreitar. */
+  .shots-wrap { display: block; margin-top: 36px; }
+  .shots-head { color: var(--text-3); font-size: 13px; margin-bottom: 12px; }
+  .shots { list-style: none; margin: 0; padding: 0 16px 6px; display: grid; grid-auto-flow: column; grid-auto-columns: 82%; gap: 12px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .shots::-webkit-scrollbar { display: none; }
+  .shots li { scroll-snap-align: start; }
+  .shots figure { margin: 0; }
+  .shots img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line-2); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+  .shots figcaption { margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--text); }
+
+  /* Preços: cabeçalho, depois os dois cartões compactos. */
+  .price-layout { gap: 14px; }
+  .price-layout > div:first-child { gap: 10px; margin-bottom: 8px; }
+  .price-card { padding: 20px; gap: 12px; }
+  .price-card .pc-head { font-size: 1.0625rem; }
+  .p-val { font-size: 2.4rem; }
+  .price-card .btn { min-height: 50px; margin-top: 6px; }
+
+  /* Parceiros: os cinco níveis num carrossel horizontal (cartões inteiros, nada espremido). */
+  .part-layout { gap: 22px; }
+  .part-layout > div:first-child > .btn { margin-top: 10px; }
+  .packs.compact { margin: 0 -16px; padding: 4px 16px 10px; display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%;
+    gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
+  .packs.compact::-webkit-scrollbar { display: none; }
+  .packs.compact { align-items: start; }
+  .packs.compact .pack { scroll-snap-align: start; padding: 20px; gap: 10px; }
+  .packs.compact .pack .cta { margin-top: 10px; }
+  .packs.compact .pack .pv { font-size: 2rem; }
+  .packs.compact .pack ul { font-size: 14px; gap: 8px; }
+  .packs.compact .pack .btn { min-height: 46px; }
+  .packs:not(.compact) { grid-template-columns: 1fr; gap: 14px; }
+  .packs:not(.compact) .pack { padding: 20px; }
+  .packs:not(.compact) .pack ul { font-size: 14px; gap: 8px; }
+  .pack li.inc { margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--text); font-weight: 600; font-size: 13px; }
+  .split2 { gap: 40px; }
+  .page-head .row { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .page-head .row .btn { width: 100%; min-height: 52px; }
+  .note-line { padding: 8px 0 40px; }
+}
+@media (max-width: 360px) {
+  .hero-photo h1 { font-size: 1.9rem; }
+  .packs.compact { grid-auto-columns: 82%; }
+  .shots { grid-auto-columns: 88%; }
 }

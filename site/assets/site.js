@@ -30,19 +30,33 @@ function renderPacks(i) {
   const box = $("#packs"); if (!box) return;
   const cur = i.b2c?.currency || "EUR";
   const compact = box.classList.contains("compact");
+  // No telemóvel, cada nível mostra só o que acrescenta ao anterior (menos repetição, cartões mais curtos).
+  const mobile = matchMedia("(max-width: 860px)");
   const ORDER = ["brand_preview", "white_label", "priority_support", "whatsapp_direct", "early_access", "network_reports", "custom_conditions"];
-  const li = (txt) => `<li>${icon("check", "sm")}<span>${esc(txt)}</span></li>`;
-  box.innerHTML = i.tiers.map((p) => {
-    const ben = compact ? "" : Object.entries(p.benefits || {}).filter(([, v]) => v).sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(([k]) => li(t(`b_${k}`))).join("");
-    const subs = p.max_subs == null ? t("subs_custom") : `${fmtNum(p.max_subs)} ${t("subs")}`;
-    const cta = p.requires_approval
-      ? `<a class="btn outline" href="${esc(box.dataset.sales)}">${esc(t("contact_sales"))}</a><span class="appr">${esc(t("approval"))}</span>`
-      : `<a class="btn ${compact ? "outline" : "primary"}" href="${esc(box.dataset.register)}?pack=${esc(p.code)}">${esc(t("start"))}</a>`;
-    return `<div class="pack ${p.requires_approval ? "dist" : ""}"><div class="ph"><h3>${esc(p.name)}</h3>${p.benefits?.white_label ? `<span class="wl">${esc(t("b_white_label"))}</span>` : ""}</div>
-      <span class="pv">${fmtMoney(p.pack_price_cents, cur)}</span><span class="unit">${fmtMoney(p.unit_price_cents, cur)} ${esc(t("per_credit"))}</span>
-      <ul>${li(`${fmtNum(p.pack_credits)} ${t("credits")}`)}${li(subs)}${li(`${fmtNum(p.dns_limit)} ${t("dns")}`)}${compact ? "" : li(`${t("min_topup")}: ${fmtNum(p.min_topup_credits)}`)}${ben}</ul>
-      <div class="cta">${cta}</div></div>`;
-  }).join("");
+  const li = (txt, cls = "") => `<li${cls ? ` class="${cls}"` : ""}>${icon("check", "sm")}<span>${esc(txt)}</span></li>`;
+  const draw = () => {
+    let prev = null;
+    box.innerHTML = i.tiers.map((p) => {
+      const on = Object.entries(p.benefits || {}).filter(([, v]) => v).map(([k]) => k).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+      let ben = "";
+      if (!compact) {
+        const delta = mobile.matches && prev ? on.filter((k) => !prev.benefits?.[k]) : on;
+        const inc = mobile.matches && prev && on.length ? `<li class="inc"><span>${esc(t("plus_of").replace("{x}", prev.name))}</span></li>` : "";
+        ben = inc + delta.map((k) => li(t(`b_${k}`))).join("");
+      }
+      prev = p;
+      const subs = p.max_subs == null ? t("subs_custom") : `${fmtNum(p.max_subs)} ${t("subs")}`;
+      const cta = p.requires_approval
+        ? `<a class="btn outline" href="${esc(box.dataset.sales)}">${esc(t("contact_sales"))}</a><span class="appr">${esc(t("approval"))}</span>`
+        : `<a class="btn ${compact ? "outline" : "primary"}" href="${esc(box.dataset.register)}?pack=${esc(p.code)}">${esc(t("start"))}</a>`;
+      return `<div class="pack ${p.requires_approval ? "dist" : ""}"><div class="ph"><h3>${esc(p.name)}</h3>${p.benefits?.white_label ? `<span class="wl">${esc(t("b_white_label"))}</span>` : ""}</div>
+        <span class="pv">${fmtMoney(p.pack_price_cents, cur)}</span><span class="unit">${fmtMoney(p.unit_price_cents, cur)} ${esc(t("per_credit"))}</span>
+        <ul>${li(`${fmtNum(p.pack_credits)} ${t("credits")}`)}${li(subs)}${li(`${fmtNum(p.dns_limit)} ${t("dns")}`)}${compact ? "" : li(`${t("min_topup")}: ${fmtNum(p.min_topup_credits)}`)}${ben}</ul>
+        <div class="cta">${cta}</div></div>`;
+    }).join("");
+  };
+  draw();
+  if (!compact) mobile.addEventListener?.("change", draw);
 }
 
 // Capturas reais da app: listadas em /assets/captures/manifest.json ([{ "name": "home", "alt": {"pt": "…"} }]).
