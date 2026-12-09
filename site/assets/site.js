@@ -29,6 +29,18 @@ publicInfo().then((i) => {
 function renderPacks(i) {
   const box = $("#packs"); if (!box) return;
   const cur = i.b2c?.currency || "EUR";
+  if (box.classList.contains("tiers")) {   // página inicial: cartões do protótipo aprovado (Master em destaque)
+    box.innerHTML = i.tiers.map((p) => {
+      const subs = p.max_subs == null ? t("subs_custom") : `${fmtNum(p.max_subs)} ${t("subs")}`;
+      const master = p.code === "master";
+      const href = p.requires_approval ? box.dataset.sales : `${box.dataset.register}?pack=${p.code}`;
+      return `<article class="tier${master ? " master" : ""}${p.requires_approval ? " distributor" : ""}">${p.benefits?.white_label ? `<span class="tier-tag">${esc(t("b_white_label"))}</span>` : ""}<h3>${esc(p.name)}</h3>
+        <div class="tier-price">${fmtMoney(p.pack_price_cents, cur)}</div><p>${fmtMoney(p.unit_price_cents, cur)} ${esc(t("per_credit"))}</p>
+        <ul class="checks"><li>${fmtNum(p.pack_credits)} ${esc(t("credits"))}</li><li>${esc(subs)}</li><li>${esc(t("dns_upto").replace("{n}", fmtNum(p.dns_limit)))}</li></ul>
+        <a class="btn ${master ? "primary" : "ghost"}" href="${esc(href)}">${esc(t(p.requires_approval ? "contact_team" : "start"))}</a></article>`;
+    }).join("");
+    return;
+  }
   const compact = box.classList.contains("compact");
   // No telemóvel, cada nível mostra só o que acrescenta ao anterior (menos repetição, cartões mais curtos).
   const mobile = matchMedia("(max-width: 860px)");
