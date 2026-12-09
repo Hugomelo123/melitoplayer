@@ -1,1 +1,12 @@
-[]
+[
+ {
+  "name": "home",
+  "w": 1920,
+  "h": 1080,
+  "alt": {
+   "pt": "Grelha de filmes do MelitoPlayer 1.2.0 com a lista de demonstração",
+   "fr": "Grille des films de MelitoPlayer 1.2.0 avec la liste de démonstration",
+   "en": "MelitoPlayer 1.2.0 film grid with the demo playlist"
+  }
+ }
+]

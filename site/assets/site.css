@@ -30,7 +30,7 @@
 
 main { min-height: 60vh; }
 
-/* Herói: luz de sala por gradiente suave (sem fotografias geradas) e uma TV com a captura real da app */
+/* Herói: sala à noite (imagem licenciada) com a captura real da app 1.2.0 no ecrã da TV */
 .hero { position: relative; overflow: hidden; padding: clamp(40px, 7vw, 88px) 0 clamp(36px, 6vw, 72px);
   background: radial-gradient(900px 480px at 78% 40%, rgba(26, 134, 240, .16), transparent 65%), radial-gradient(600px 400px at 95% 85%, rgba(242, 184, 92, .07), transparent 70%), var(--bg); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
@@ -55,6 +55,32 @@ main { min-height: 60vh; }
 .tv-pair .pc { font-family: var(--mono); font-size: clamp(1rem, 2.3vw, 1.75rem); letter-spacing: .04em; margin-bottom: 8px; }
 .tv-pair .pk { font-family: var(--mono); font-size: clamp(1.9rem, 4.3vw, 3.3rem); letter-spacing: .12em; line-height: 1; color: #e9b464; }
 .tv-pair .pg { margin-top: 12px; color: #8a857d; font-size: clamp(.65rem, 1.1vw, .85rem); }
+
+/* Herói fotográfico: a sala ocupa a secção; o texto fica à esquerda sobre a parede escura. */
+.hero-photo { padding: 0; background: var(--bg); min-height: clamp(540px, 44vw, 720px); display: grid; align-items: center; isolation: isolate; }
+.hero-photo .hero-bg { position: absolute; inset: 0; z-index: -2; }
+.hero-photo .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 18% 50%; display: block; }
+.hero-photo::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(8, 11, 17, .97) 0%, rgba(8, 11, 17, .92) 40%, rgba(8, 11, 17, .62) 50%, rgba(8, 11, 17, 0) 60%),
+              linear-gradient(0deg, var(--bg) 0%, rgba(8, 11, 17, 0) 22%), linear-gradient(180deg, rgba(8, 11, 17, .55) 0%, rgba(8, 11, 17, 0) 18%); }
+.hero-photo .hero-grid { grid-template-columns: minmax(0, 560px); padding: clamp(56px, 7vw, 96px) 0 clamp(72px, 8vw, 112px); }
+.hero-photo .lead { color: #c9d1dc; }
+.hero-photo h1 { font-size: clamp(2.2rem, 3.7vw, 3.25rem); }
+.hero-cap { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0 auto; text-align: right; color: var(--text-3); font-size: var(--t-xs); }
+.show-photo { margin: 0; }
+.show-photo img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, .5); }
+@media (max-width: 1199px) {
+  .hero-photo { min-height: 0; display: flex; flex-direction: column; align-items: stretch; }
+  .hero-photo .hero-bg { position: relative; order: 2; inset: auto; z-index: 0; aspect-ratio: 4 / 3; width: 100%; max-width: 860px; margin: 0 auto;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 84%, transparent 100%); }
+  .hero-photo .hero-bg img { object-position: 50% 50%; }
+  .hero-photo::before { display: none; }
+  .hero-photo .hero-grid { order: 1; padding: 32px 0 8px; grid-template-columns: minmax(0, 720px); }
+  .hero-cap { position: static; order: 3; text-align: center; padding: 0 0 20px; }
+}
+@media (min-width: 861px) and (max-width: 1199px) {
+  .hero-photo .hero-bg { -webkit-mask-image: radial-gradient(ellipse 70% 68% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 70% 68% at 50% 50%, #000 62%, transparent 100%); }
+}
 
 .platforms { border-block: 1px solid var(--line); background: #0b1019; }
 .platforms .wrap { display: flex; justify-content: center; gap: clamp(20px, 6vw, 72px); padding: 18px 0; flex-wrap: wrap; }
@@ -130,6 +156,8 @@ details.faq p { color: var(--text-2); margin-top: 10px; }
 
 /* Capturas reais da app: só aparecem quando existem em /assets/captures/ (manifest.json). */
 .capture-slot:empty { display: none; }
+.capture-slot:empty + .cap-note { display: none; }
+.cap-note { margin-top: 10px; text-align: right; }
 .capture-slot img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
 .capture-slot.tvslot img { border: 8px solid #05070b; outline: 1px solid #263244; border-radius: 12px; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); }
 
