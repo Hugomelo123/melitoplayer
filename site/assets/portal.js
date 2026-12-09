@@ -1,7 +1,7 @@
 // Portal do cliente e páginas de conta. Sem conta de cliente: a "sessão" é o código da TV + chave de 6 dígitos.
 // As listas são cifradas aqui (libsodium sealed box com a chave pública da TV); o servidor nunca as vê.
 import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errText, esc, fmtDate, fmtMoney, icon, normCode } from "/assets/core.js";
-import { publicInfo, t } from "/assets/site.js";
+import { publicInfo, t } from "/assets/site.js?v=5eb3a305bc";
 import { sealForTv } from "/assets/vault.js";
 
 const page = document.body.className.replace(/^pg-/, "");
