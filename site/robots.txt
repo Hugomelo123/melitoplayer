@@ -1,5 +1,4 @@
 User-agent: *
 Disallow: /admin/
 Disallow: /parceiros/painel/
-Disallow: /conta/
 Sitemap: https://melitoplayer.com/sitemap.xml

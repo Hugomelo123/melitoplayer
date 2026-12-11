@@ -1,11 +1,21 @@
 // Portal do cliente e páginas de conta. Sem conta de cliente: a "sessão" é o código da TV + chave de 6 dígitos.
 // As listas são cifradas aqui (libsodium sealed box com a chave pública da TV); o servidor nunca as vê.
-import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errorState, errText, esc, fmtDate, fmtMoney, icon, normCode } from "/assets/core.js?v=6488700e43";
-import { publicInfo, t } from "/assets/site.js?v=584b412c4c";
+import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errorState, errText, esc, fmtDate, fmtMoney, icon, normCode } from "/assets/core.js?v=067b56d19b";
+import { publicInfo, t } from "/assets/site.js?v=4bf32b15ef";
 import { sealForTv, sodium } from "/assets/vault.js?v=b245f8b60f";
 
 const page = document.body.className.replace(/^pg-/, "");
 const qs = new URLSearchParams(location.search);
+// O código da TV pode vir em ?code= ou em #code= (o # nunca chega ao servidor nem aos registos). Depois de lido,
+// sai da barra de endereço: não fica no histórico, nos favoritos nem em ferramentas de análise.
+{
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (!qs.get("code") && h.get("code")) qs.set("code", h.get("code"));
+  if (qs.has("code") && !h.get("access_token")) {
+    const keep = new URLSearchParams(location.search); keep.delete("code");
+    const q = keep.toString(); history.replaceState(null, "", location.pathname + (q ? `?${q}` : ""));
+  }
+}
 const msg = (el, kind, text) => { el.innerHTML = `<div class="notice ${kind}">${icon(kind === "bad" ? "circle-alert" : kind === "ok" ? "circle-check" : "info")}<span>${esc(text)}</span></div>`; };
 const err = (e) => errText(e);
 const pairKey = (v) => String(v || "").replace(/\D/g, "");

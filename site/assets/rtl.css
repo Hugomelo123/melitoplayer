@@ -1,0 +1,45 @@
+/* Árabe e outras línguas da direita para a esquerda. Flex e grid já se espelham sozinhos com dir="rtl";
+   aqui só se trocam as propriedades físicas (left/right) do resto do CSS. Carregado só nas páginas RTL. */
+[dir="rtl"] body { font-family: "Instrument Sans", "Segoe UI", Tahoma, "Noto Sans Arabic", "Geeza Pro", "Arial", sans-serif; line-height: 1.7; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { letter-spacing: 0; }
+
+/* Códigos, endereços e emails continuam da esquerda para a direita. */
+[dir="rtl"] .input.code, [dir="rtl"] input[type="email"], [dir="rtl"] input[type="password"], [dir="rtl"] #srv, [dir="rtl"] #url, [dir="rtl"] #epg,
+[dir="rtl"] .mono, [dir="rtl"] .code-box, [dir="rtl"] [data-v="support_whatsapp"], [dir="rtl"] [data-v="support_email"] { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .input.code, [dir="rtl"] .code-box { text-align: left; }
+
+/* ds.css */
+[dir="rtl"] select.input { padding-right: 12px; padding-left: 36px; background-position: left 12px center; }
+[dir="rtl"] .ifield > .icon { left: auto; right: 12px; }
+[dir="rtl"] .ifield > .input { padding-left: 12px; padding-right: 40px; }
+[dir="rtl"] .ifield > .act { right: auto; left: 4px; }
+[dir="rtl"] .ifield:has(> .act) > .input { padding-right: 40px; padding-left: 46px; }
+[dir="rtl"] .stat, [dir="rtl"] table.t th { text-align: right; }
+[dir="rtl"] .rrow .v, [dir="rtl"] td.num, [dir="rtl"] th.num { text-align: left; }
+
+/* site.css */
+[dir="rtl"] .skip { left: auto; right: -999px; } [dir="rtl"] .skip:focus { right: 8px; }
+[dir="rtl"] .lang-menu { right: auto; left: 0; }
+[dir="rtl"] .hero-cap, [dir="rtl"] .cap-note { text-align: left; }
+[dir="rtl"] .feat6 li { border-left: 0; border-right: 1px solid var(--line); }
+[dir="rtl"] .feat6 li:first-child { border-right: 0; }
+[dir="rtl"] .price-layout > div:first-child { padding-right: 0; padding-left: 12px; }
+[dir="rtl"] .checks li, [dir="rtl"] .prose { text-align: right; }
+@media (max-width: 1100px) { [dir="rtl"] .feat6 li:nth-child(4) { border-right: 0; } }
+@media (max-width: 860px) { [dir="rtl"] .head-end { margin-left: 0; margin-right: auto; } [dir="rtl"] .feat6 li { border-right: 0; } }
+
+/* home.css */
+[dir="rtl"] .home .hero-art { margin-right: 0; margin-left: calc(-1 * var(--gutter)); }
+[dir="rtl"] .home .hero-art:after { background: linear-gradient(270deg, #060b17 0%, transparent 15%), linear-gradient(0deg, #060b17 0%, transparent 15%); }
+[dir="rtl"] .home .features-grid article { border-right: 0; border-left: 1px solid #273449; }
+[dir="rtl"] .home .experience-art small { text-align: left; }
+[dir="rtl"] .home .pricing-grid > div { padding-right: 0; padding-left: 10px; }
+[dir="rtl"] .home .tier-tag { left: auto; right: 14px; }
+[dir="rtl"] svg:has(use[href="#h-arrow"]), [dir="rtl"] .icon:has(use[href$="#i-chevron-right"]), [dir="rtl"] .icon:has(use[href$="#i-arrow-right"]) { transform: scaleX(-1); }
+@media (max-width: 767px) {
+  [dir="rtl"] .home .heading, [dir="rtl"] .home .disclaimer { text-align: right; }
+  [dir="rtl"] .home .features-grid article { text-align: right; padding: 0 0 4px 14px; border-left: 0; }
+  [dir="rtl"] .home .features-grid article:nth-child(even) { padding-left: 0; padding-right: 14px; border-left: 0; border-right: 1px solid #29364b; }
+  [dir="rtl"] .home .tier-tag { right: 11px; }
+}
+@media (max-width: 860px) { [dir="rtl"] .center-head, [dir="rtl"] .feat6 li { text-align: right; } }

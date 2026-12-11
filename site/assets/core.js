@@ -11,7 +11,7 @@ export const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&a
 export const icon = (name, cls = "") => `<svg class="icon ${cls}" aria-hidden="true"><use href="/assets/icons.svg#i-${name}"></use></svg>`;
 export const rid = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
 export const lang = () => { try { return (document.documentElement.lang || localStorage.getItem("mp-lang") || "pt").slice(0, 2); } catch { return "pt"; } };
-const LOCALE = { pt: "pt-PT", fr: "fr-FR", en: "en-GB" };
+const LOCALE = { pt: "pt-PT", fr: "fr-FR", en: "en-GB", es: "es-ES", de: "de-DE", it: "it-IT", nl: "nl-NL", ar: "ar-u-nu-latn" };
 export const fmtDate = (v, withTime = false) => {
   if (!v) return "—";
   const d = new Date(v); if (isNaN(d)) return "—";
@@ -104,6 +104,121 @@ const BY_STATUS = {
     upload_session_expired: "The link to the TV has expired. Enter the TV code and key again.", too_many_lists: "This TV already has the maximum number of lists. Delete one before adding another.",
     duplicate: "This request had already been made." },
 };
+// Outras línguas do site (o painel de parceiros continua em PT/FR/EN). Faltando uma frase, cai no inglês.
+Object.assign(ERR, {
+  es: {
+    invalid_device_code: "Código de dispositivo no válido. Comprueba los 12 caracteres que aparecen en la TV.", device_not_found: "Este código no existe. Comprueba lo que aparece en la TV.",
+    device_blocked: "Este dispositivo está bloqueado.", bad_key: "Clave incorrecta. Comprueba los 6 dígitos que aparecen en la TV.", locked: "Demasiadas claves incorrectas. Vuelve a intentarlo dentro de una hora.",
+    key_expired: "La clave ha caducado. Abre la app en la TV para ver una nueva.", tv_not_ready: "La TV aún no está lista. Abre la app en la TV y vuelve a intentarlo.",
+    transfer_limit_reached: "Ya has usado las transferencias gratuitas de este año.", nothing_to_transfer: "Este dispositivo no tiene licencia para transferir.",
+    price_mismatch: "El pago no está disponible temporalmente. Inténtalo más tarde.", network: "Sin conexión con el servidor. Comprueba tu conexión y vuelve a intentarlo.",
+    invalid_input: "Revisa los campos marcados.", weak_password: "La contraseña debe tener al menos 10 caracteres.", terms_required: "Tienes que aceptar las condiciones.",
+    already_partner: "Esta cuenta ya tiene un socio asociado.", unknown_tier: "Pack no válido.", invalid_pair_key: "La clave tiene 6 dígitos.",
+    same_device: "Las dos TV son la misma.", rate_limited: "Demasiadas solicitudes. Espera un momento.", already_lifetime: "Este dispositivo ya tiene licencia vitalicia.",
+    unauthorized: "Sesión no válida. Vuelve a iniciar sesión.", session_expired: "Tu sesión ha caducado. Vuelve a iniciar sesión.", session_revoked: "Esta sesión se ha cerrado. Vuelve a iniciar sesión.",
+    mfa_required: "Introduce el código de tu app de autenticación.", mfa_step_up: "Confirma con el código de tu app de autenticación.",
+    password_change_required: "Primero tienes que cambiar la contraseña.", password_too_short: "La contraseña debe tener al menos 10 caracteres.",
+    password_too_long: "La contraseña es demasiado larga.", password_too_common: "Esa contraseña es demasiado común. Elige otra.",
+    password_contains_email: "La contraseña no puede contener tu email.", invalid_recovery_code: "Código de recuperación no válido.",
+    forbidden: "No tienes permiso para esta acción.", too_many_attempts: "Demasiados intentos. Inténtalo más tarde.",
+    blocked: "Esta cuenta está bloqueada. Contacta con nosotros.", no_partner_account: "Esta cuenta no está vinculada a ningún socio. Entra con la cuenta de socio o regístrate en Hazte socio.", not_staff: "Esta cuenta no tiene acceso de administración.",
+    pending_approval: "Tu solicitud está pendiente de aprobación.", insufficient_credits: "Créditos insuficientes.", stripe_unavailable: "Los pagos aún no están disponibles. Inténtalo más tarde o contacta con nosotros.",
+  },
+  de: {
+    invalid_device_code: "Ungültiger Gerätecode. Prüfen Sie die 12 Zeichen auf dem Fernseher.", device_not_found: "Diesen Code gibt es nicht. Prüfen Sie die Anzeige auf dem Fernseher.",
+    device_blocked: "Dieses Gerät ist gesperrt.", bad_key: "Falscher Schlüssel. Prüfen Sie die 6 Ziffern auf dem Fernseher.", locked: "Zu viele falsche Schlüssel. Versuchen Sie es in einer Stunde erneut.",
+    key_expired: "Der Schlüssel ist abgelaufen. Öffnen Sie die App auf dem Fernseher, um einen neuen zu sehen.", tv_not_ready: "Der Fernseher ist noch nicht bereit. Öffnen Sie die App auf dem Fernseher und versuchen Sie es erneut.",
+    transfer_limit_reached: "Sie haben die kostenlosen Übertragungen dieses Jahres bereits genutzt.", nothing_to_transfer: "Dieses Gerät hat keine Lizenz, die übertragen werden kann.",
+    price_mismatch: "Die Zahlung ist vorübergehend nicht möglich. Versuchen Sie es später erneut.", network: "Keine Verbindung zum Server. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
+    invalid_input: "Prüfen Sie die markierten Felder.", weak_password: "Das Passwort muss mindestens 10 Zeichen haben.", terms_required: "Sie müssen die Bedingungen akzeptieren.",
+    already_partner: "Dieses Konto ist bereits mit einem Partner verknüpft.", unknown_tier: "Ungültiges Paket.", invalid_pair_key: "Der Schlüssel hat 6 Ziffern.",
+    same_device: "Beide Fernseher sind dasselbe Gerät.", rate_limited: "Zu viele Anfragen. Bitte warten Sie einen Moment.", already_lifetime: "Dieses Gerät hat bereits eine unbefristete Lizenz.",
+    unauthorized: "Ungültige Sitzung. Bitte melden Sie sich erneut an.", session_expired: "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.", session_revoked: "Diese Sitzung wurde beendet. Bitte melden Sie sich erneut an.",
+    mfa_required: "Geben Sie den Code aus Ihrer Authentifizierungs-App ein.", mfa_step_up: "Bestätigen Sie mit dem Code aus Ihrer Authentifizierungs-App.",
+    password_change_required: "Sie müssen zuerst Ihr Passwort ändern.", password_too_short: "Das Passwort muss mindestens 10 Zeichen haben.",
+    password_too_long: "Das Passwort ist zu lang.", password_too_common: "Dieses Passwort ist zu verbreitet. Wählen Sie ein anderes.",
+    password_contains_email: "Das Passwort darf Ihre E-Mail-Adresse nicht enthalten.", invalid_recovery_code: "Ungültiger Wiederherstellungscode.",
+    forbidden: "Sie haben keine Berechtigung für diese Aktion.", too_many_attempts: "Zu viele Versuche. Versuchen Sie es später erneut.",
+    blocked: "Dieses Konto ist gesperrt. Kontaktieren Sie uns.", no_partner_account: "Dieses Konto ist mit keinem Partner verknüpft. Melden Sie sich mit dem Partnerkonto an oder registrieren Sie sich unter Partner werden.", not_staff: "Dieses Konto hat keinen Admin-Zugang.",
+    pending_approval: "Ihre Anfrage wartet auf Freigabe.", insufficient_credits: "Nicht genügend Credits.", stripe_unavailable: "Zahlungen sind noch nicht verfügbar. Versuchen Sie es später erneut oder kontaktieren Sie uns.",
+  },
+  it: {
+    invalid_device_code: "Codice dispositivo non valido. Controlla i 12 caratteri mostrati sulla TV.", device_not_found: "Questo codice non esiste. Controlla quello che mostra la TV.",
+    device_blocked: "Questo dispositivo è bloccato.", bad_key: "Chiave errata. Controlla le 6 cifre mostrate sulla TV.", locked: "Troppe chiavi errate. Riprova tra un’ora.",
+    key_expired: "La chiave è scaduta. Apri l’app sulla TV per vederne una nuova.", tv_not_ready: "La TV non è ancora pronta. Apri l’app sulla TV e riprova.",
+    transfer_limit_reached: "Hai già usato i trasferimenti gratuiti di quest’anno.", nothing_to_transfer: "Questo dispositivo non ha una licenza da trasferire.",
+    price_mismatch: "Il pagamento è temporaneamente non disponibile. Riprova più tardi.", network: "Nessuna connessione al server. Controlla la connessione e riprova.",
+    invalid_input: "Controlla i campi evidenziati.", weak_password: "La password deve avere almeno 10 caratteri.", terms_required: "Devi accettare le condizioni.",
+    already_partner: "Questo account ha già un partner associato.", unknown_tier: "Pacchetto non valido.", invalid_pair_key: "La chiave ha 6 cifre.",
+    same_device: "Le due TV sono la stessa.", rate_limited: "Troppe richieste. Attendi un momento.", already_lifetime: "Questo dispositivo ha già una licenza a vita.",
+    unauthorized: "Sessione non valida. Accedi di nuovo.", session_expired: "La sessione è scaduta. Accedi di nuovo.", session_revoked: "Questa sessione è stata chiusa. Accedi di nuovo.",
+    mfa_required: "Inserisci il codice della tua app di autenticazione.", mfa_step_up: "Conferma con il codice della tua app di autenticazione.",
+    password_change_required: "Prima devi cambiare la password.", password_too_short: "La password deve avere almeno 10 caratteri.",
+    password_too_long: "La password è troppo lunga.", password_too_common: "Questa password è troppo comune. Scegline un’altra.",
+    password_contains_email: "La password non può contenere la tua email.", invalid_recovery_code: "Codice di recupero non valido.",
+    forbidden: "Non hai il permesso per questa azione.", too_many_attempts: "Troppi tentativi. Riprova più tardi.",
+    blocked: "Questo account è bloccato. Contattaci.", no_partner_account: "Questo account non è collegato a nessun partner. Accedi con l’account partner o registrati in Diventa partner.", not_staff: "Questo account non ha accesso amministrativo.",
+    pending_approval: "La tua richiesta è in attesa di approvazione.", insufficient_credits: "Crediti insufficienti.", stripe_unavailable: "I pagamenti non sono ancora disponibili. Riprova più tardi o contattaci.",
+  },
+  nl: {
+    invalid_device_code: "Ongeldige apparaatcode. Controleer de 12 tekens op de tv.", device_not_found: "Deze code bestaat niet. Controleer wat de tv toont.",
+    device_blocked: "Dit apparaat is geblokkeerd.", bad_key: "Verkeerde sleutel. Controleer de 6 cijfers op de tv.", locked: "Te veel verkeerde sleutels. Probeer het over een uur opnieuw.",
+    key_expired: "De sleutel is verlopen. Open de app op de tv voor een nieuwe.", tv_not_ready: "De tv is nog niet klaar. Open de app op de tv en probeer het opnieuw.",
+    transfer_limit_reached: "Je hebt de gratis overzettingen van dit jaar al gebruikt.", nothing_to_transfer: "Dit apparaat heeft geen licentie om over te zetten.",
+    price_mismatch: "Betalen is tijdelijk niet mogelijk. Probeer het later opnieuw.", network: "Geen verbinding met de server. Controleer je internet en probeer het opnieuw.",
+    invalid_input: "Controleer de gemarkeerde velden.", weak_password: "Het wachtwoord moet minstens 10 tekens hebben.", terms_required: "Je moet de voorwaarden accepteren.",
+    already_partner: "Dit account heeft al een partner.", unknown_tier: "Ongeldig pakket.", invalid_pair_key: "De sleutel heeft 6 cijfers.",
+    same_device: "Beide tv’s zijn hetzelfde toestel.", rate_limited: "Te veel verzoeken. Wacht even.", already_lifetime: "Dit apparaat heeft al een levenslange licentie.",
+    unauthorized: "Ongeldige sessie. Log opnieuw in.", session_expired: "Je sessie is verlopen. Log opnieuw in.", session_revoked: "Deze sessie is beëindigd. Log opnieuw in.",
+    mfa_required: "Voer de code uit je authenticatie-app in.", mfa_step_up: "Bevestig met de code uit je authenticatie-app.",
+    password_change_required: "Je moet eerst je wachtwoord wijzigen.", password_too_short: "Het wachtwoord moet minstens 10 tekens hebben.",
+    password_too_long: "Het wachtwoord is te lang.", password_too_common: "Dat wachtwoord is te gebruikelijk. Kies een ander.",
+    password_contains_email: "Het wachtwoord mag je e-mailadres niet bevatten.", invalid_recovery_code: "Ongeldige herstelcode.",
+    forbidden: "Je hebt geen toestemming voor deze actie.", too_many_attempts: "Te veel pogingen. Probeer het later opnieuw.",
+    blocked: "Dit account is geblokkeerd. Neem contact met ons op.", no_partner_account: "Dit account is niet gekoppeld aan een partner. Log in met het partneraccount of meld je aan via Partner worden.", not_staff: "Dit account heeft geen beheerderstoegang.",
+    pending_approval: "Je aanvraag wacht op goedkeuring.", insufficient_credits: "Niet genoeg credits.", stripe_unavailable: "Betalingen zijn nog niet beschikbaar. Probeer het later opnieuw of neem contact met ons op.",
+  },
+  ar: {
+    invalid_device_code: "رمز الجهاز غير صالح. تحقّق من الأحرف الـ12 الظاهرة على التلفاز.", device_not_found: "هذا الرمز غير موجود. تحقّق ممّا يظهر على التلفاز.",
+    device_blocked: "هذا الجهاز محظور.", bad_key: "المفتاح غير صحيح. تحقّق من الأرقام الستة الظاهرة على التلفاز.", locked: "مفاتيح خاطئة كثيرة. حاول مجددًا بعد ساعة.",
+    key_expired: "انتهت صلاحية المفتاح. افتح التطبيق على التلفاز لرؤية مفتاح جديد.", tv_not_ready: "التلفاز ليس جاهزًا بعد. افتح التطبيق على التلفاز وحاول مجددًا.",
+    transfer_limit_reached: "استخدمت بالفعل عمليات النقل المجانية لهذا العام.", nothing_to_transfer: "لا يملك هذا الجهاز ترخيصًا لنقله.",
+    price_mismatch: "الدفع غير متاح مؤقتًا. حاول لاحقًا.", network: "لا يوجد اتصال بالخادم. تحقّق من الإنترنت وحاول مجددًا.",
+    invalid_input: "تحقّق من الحقول المحدّدة.", weak_password: "يجب أن تتكوّن كلمة المرور من 10 أحرف على الأقل.", terms_required: "يجب أن توافق على الشروط.",
+    already_partner: "هذا الحساب مرتبط بشريك بالفعل.", unknown_tier: "باقة غير صالحة.", invalid_pair_key: "يتكوّن المفتاح من 6 أرقام.",
+    same_device: "التلفازان هما الجهاز نفسه.", rate_limited: "طلبات كثيرة جدًا. انتظر قليلًا.", already_lifetime: "لدى هذا الجهاز ترخيص مدى الحياة بالفعل.",
+    unauthorized: "جلسة غير صالحة. سجّل الدخول مجددًا.", session_expired: "انتهت صلاحية جلستك. سجّل الدخول مجددًا.", session_revoked: "أُغلقت هذه الجلسة. سجّل الدخول مجددًا.",
+    mfa_required: "أدخل الرمز من تطبيق المصادقة.", mfa_step_up: "أكّد بالرمز من تطبيق المصادقة.",
+    password_change_required: "يجب أن تغيّر كلمة المرور أولًا.", password_too_short: "يجب أن تتكوّن كلمة المرور من 10 أحرف على الأقل.",
+    password_too_long: "كلمة المرور طويلة جدًا.", password_too_common: "كلمة المرور هذه شائعة جدًا. اختر غيرها.",
+    password_contains_email: "لا يمكن أن تحتوي كلمة المرور على بريدك الإلكتروني.", invalid_recovery_code: "رمز الاسترداد غير صالح.",
+    forbidden: "ليس لديك إذن للقيام بهذا الإجراء.", too_many_attempts: "محاولات كثيرة جدًا. حاول لاحقًا.",
+    blocked: "هذا الحساب محظور. تواصل معنا.", no_partner_account: "هذا الحساب غير مرتبط بأي شريك. سجّل الدخول بحساب الشريك أو سجّل من خلال «كن شريكًا».", not_staff: "لا يملك هذا الحساب صلاحية الإدارة.",
+    pending_approval: "طلبك بانتظار الموافقة.", insufficient_credits: "الرصيد غير كافٍ.", stripe_unavailable: "الدفع غير متاح بعد. حاول لاحقًا أو تواصل معنا.",
+  },
+});
+Object.assign(BY_STATUS, {
+  es: { unavailable: "El servicio no está disponible temporalmente. Vuelve a intentarlo en unos minutos.", not_found: "No hemos encontrado lo que buscas. Actualiza la página y vuelve a intentarlo.",
+    conflict: "Los datos han cambiado mientras tanto. Actualiza la página y vuelve a intentarlo.", too_large: "El contenido es demasiado grande.", generic: "No se ha podido completar. Vuelve a intentarlo.",
+    upload_session_expired: "La conexión con la TV ha caducado. Vuelve a escribir el código y la clave de la TV.", too_many_lists: "Esta TV ya tiene el número máximo de listas. Borra una antes de añadir otra.",
+    duplicate: "Esta solicitud ya se había hecho." },
+  de: { unavailable: "Der Dienst ist vorübergehend nicht verfügbar. Versuchen Sie es in einigen Minuten erneut.", not_found: "Das haben wir nicht gefunden. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    conflict: "Die Daten haben sich inzwischen geändert. Laden Sie die Seite neu und versuchen Sie es erneut.", too_large: "Der Inhalt ist zu groß.", generic: "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+    upload_session_expired: "Die Verbindung zum Fernseher ist abgelaufen. Geben Sie Code und Schlüssel des Fernsehers erneut ein.", too_many_lists: "Dieser Fernseher hat bereits die maximale Anzahl an Playlists. Löschen Sie eine, bevor Sie eine neue hinzufügen.",
+    duplicate: "Diese Anfrage wurde bereits gestellt." },
+  it: { unavailable: "Il servizio è temporaneamente non disponibile. Riprova tra qualche minuto.", not_found: "Non abbiamo trovato quello che cerchi. Aggiorna la pagina e riprova.",
+    conflict: "I dati sono cambiati nel frattempo. Aggiorna la pagina e riprova.", too_large: "Il contenuto è troppo grande.", generic: "Non è stato possibile completare. Riprova.",
+    upload_session_expired: "Il collegamento con la TV è scaduto. Inserisci di nuovo il codice e la chiave della TV.", too_many_lists: "Questa TV ha già il numero massimo di playlist. Eliminane una prima di aggiungerne un’altra.",
+    duplicate: "Questa richiesta era già stata fatta." },
+  nl: { unavailable: "De dienst is tijdelijk niet beschikbaar. Probeer het over een paar minuten opnieuw.", not_found: "We konden dat niet vinden. Vernieuw de pagina en probeer het opnieuw.",
+    conflict: "De gegevens zijn intussen gewijzigd. Vernieuw de pagina en probeer het opnieuw.", too_large: "De inhoud is te groot.", generic: "Dat is niet gelukt. Probeer het opnieuw.",
+    upload_session_expired: "De koppeling met de tv is verlopen. Voer de code en sleutel van de tv opnieuw in.", too_many_lists: "Deze tv heeft al het maximale aantal afspeellijsten. Verwijder er een voordat je een nieuwe toevoegt.",
+    duplicate: "Dit verzoek was al gedaan." },
+  ar: { unavailable: "الخدمة غير متاحة مؤقتًا. حاول مجددًا بعد بضع دقائق.", not_found: "لم نعثر على ما طلبته. حدّث الصفحة وحاول مجددًا.",
+    conflict: "تغيّرت البيانات في هذه الأثناء. حدّث الصفحة وحاول مجددًا.", too_large: "المحتوى كبير جدًا.", generic: "تعذّر الإكمال. حاول مجددًا.",
+    upload_session_expired: "انتهت صلاحية الاتصال بالتلفاز. أدخل رمز التلفاز ومفتاحه مجددًا.", too_many_lists: "وصل هذا التلفاز إلى الحد الأقصى من القوائم. احذف قائمة قبل إضافة أخرى.",
+    duplicate: "سبق أن قُدّم هذا الطلب." },
+});
 // Códigos do servidor que dizem o mesmo que uma frase já existente.
 const ALIAS = {
   wrong_pair_key: "bad_key", too_many_wrong_keys: "locked", too_many_requests: "rate_limited", unknown_device: "device_not_found", invalid_code: "invalid_device_code",
@@ -113,7 +228,7 @@ const ALIAS = {
 };
 const STATUS_KEY = (st) => st === 0 ? "network" : st === 401 ? "unauthorized" : st === 403 ? "forbidden" : st === 404 ? "not_found" : st === 409 ? "conflict"
   : st === 413 ? "too_large" : st === 423 ? "locked" : st === 429 ? "rate_limited" : st >= 500 ? "unavailable" : st === 400 || st === 422 ? "invalid_input" : "generic";
-const pick = (k) => { const l = lang(); return (ERR[l] || {})[k] || (BY_STATUS[l] || {})[k] || ERR.pt[k] || BY_STATUS.pt[k]; };
+const pick = (k) => { const l = lang(); return (ERR[l] || {})[k] || (BY_STATUS[l] || {})[k] || (l === "pt" ? null : ERR.en[k] || BY_STATUS.en[k]) || ERR.pt[k] || BY_STATUS.pt[k]; };
 /** Texto para mostrar: aceita o erro (ApiError) ou só o código. Códigos sem frase caem na frase do tipo de resposta. */
 export const errText = (x) => {
   const code = typeof x === "string" ? x : (x?.code || "network");
@@ -225,23 +340,28 @@ export function confirmDlg({ title, body = "", ok = "Confirmar", cancel = "Cance
 }
 export const skeleton = (rows = 5) => Array.from({ length: rows }, () => `<div class="skeleton sk-row"></div>`).join("");
 export const emptyState = (ic, title, text = "", action = "") => `<div class="empty">${icon(ic)}<h4>${esc(title)}</h4>${text ? `<p>${esc(text)}</p>` : ""}${action}</div>`;
-export const errorState = (e, retryId = "") => `<div class="notice bad state-error"><span>${icon("circle-alert")} ${esc(errText(e || "network"))}</span>${retryId ? `<button class="btn sm" id="${retryId}">${icon("refresh-cw", "sm")}${({ pt: "Tentar de novo", fr: "Réessayer", en: "Try again" })[lang()] || "Tentar de novo"}</button>` : ""}</div>`;
+export const errorState = (e, retryId = "") => `<div class="notice bad state-error"><span>${icon("circle-alert")} ${esc(errText(e || "network"))}</span>${retryId ? `<button class="btn sm" id="${retryId}">${icon("refresh-cw", "sm")}${({ pt: "Tentar de novo", fr: "Réessayer", en: "Try again", es: "Reintentar", de: "Erneut versuchen", it: "Riprova", nl: "Opnieuw proberen", ar: "إعادة المحاولة" })[lang()] || "Try again"}</button>` : ""}</div>`;
 export const busy = (btn, on) => { if (!btn) return; btn.toggleAttribute("disabled", on); btn.setAttribute("aria-busy", on ? "true" : "false"); };
 
 // ───────── tradução dos painéis (Partners/Admin) ─────────
 // Os painéis desenham-se em português; aqui cada texto visível (e placeholder/title/aria-label) é trocado pela
 // tradução exata do dicionário, também nos desenhos seguintes (MutationObserver). Português fica como está.
-export function panelLang() {
+export function panelLang(supported = ["pt", "fr", "en"]) {
   let l = "pt";
   try { l = (localStorage.getItem("mp-lang") || navigator.language || "pt").slice(0, 2); } catch { /* sem armazenamento */ }
-  l = ["pt", "fr", "en"].includes(l) ? l : "pt";
+  // Quem tem uma língua que o painel ainda não tem vê-o em inglês.
+  l = supported.includes(l) ? l : "en";
   document.documentElement.lang = l;
+  if (l === "ar") {
+    document.documentElement.dir = "rtl";
+    if (!document.querySelector('link[data-rtl]')) { const k = document.createElement("link"); k.rel = "stylesheet"; k.href = "/assets/rtl.css"; k.dataset.rtl = "1"; document.head.append(k); }
+  }
   return l;
 }
-export function i18nDom(dicts, patterns = []) {
-  const L = panelLang(); const d = dicts[L]; if (!d) return;
+export function i18nDom(dicts, patterns = [], more = {}) {
+  const L = panelLang(["pt", ...Object.keys(dicts)]); const d = dicts[L]; if (!d) return;
   const col = L === "fr" ? 1 : 2;
-  const pats = patterns.map((p) => [new RegExp(p[0]), p[col]]);
+  const pats = patterns.map((p, i) => [new RegExp(p[0]), more[L] ? more[L][i] : p[col]]);
   const tr = (s) => {
     const t = s.trim(); if (!t) return null;
     if (d[t] != null) return s.replace(t, d[t]);
@@ -267,7 +387,7 @@ export function i18nDom(dicts, patterns = []) {
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
 /** Escolha de língua nos painéis: guarda e volta a desenhar. */
-export const langSwitch = () => `<div class="langs" style="display:flex;gap:12px;justify-content:center;margin-top:14px">${["pt", "fr", "en"].map((l) => `<button type="button" class="btn sm ${lang() === l ? "primary" : "ghost"}" data-lang="${l}">${l.toUpperCase()}</button>`).join("")}</div>`;
+export const langSwitch = (langs = ["pt", "fr", "en"]) => `<div class="langs" style="display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;margin-top:14px">${langs.map((l) => `<button type="button" class="btn sm ${lang() === l ? "primary" : "ghost"}" data-lang="${l}">${l.toUpperCase()}</button>`).join("")}</div>`;
 document.addEventListener("click", (e) => {
   const b = e.target.closest?.("[data-lang]"); if (!b) return;
   try { localStorage.setItem("mp-lang", b.dataset.lang); } catch { /* sem armazenamento */ }

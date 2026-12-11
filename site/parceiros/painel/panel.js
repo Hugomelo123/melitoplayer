@@ -1,7 +1,7 @@
 // MelitoPlayer Partners — painel único para parceiros principais, subs e Distributor.
 // Todas as permissões são validadas no servidor; aqui só se adapta a interface ao papel.
-import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, rid, skeleton, toast } from "/assets/core.js?v=6488700e43";
-import { PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=e8d9508061";
+import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, rid, skeleton, toast } from "/assets/core.js?v=067b56d19b";
+import { PARTNERS, PATTERNS, PATTERNS_MORE } from "/assets/i18n-panels.js?v=9fc104ac4e";
 import * as V from "/assets/vault.js?v=b245f8b60f";
 
 const root = $("#root");
@@ -32,7 +32,7 @@ function renderLogin(msg = "") {
       <div class="row" style="justify-content:space-between"><a class="tap" href="/conta/recuperar/">Esqueci-me da palavra-passe</a><button type="button" class="btn ghost sm" id="legacy">Tenho uma chave de acesso</button></div>
     </form>
     <p class="faint" style="text-align:center;font-size:var(--t-xs)">Ainda não és parceiro? <a class="tap" href="/parceiros/">Conhece o programa</a></p>
-    ${langSwitch()}
+    ${langSwitch(["pt", "en", "fr", "es", "de", "it", "nl", "ar"])}
   </div></main>`;
   $("#pweye").onclick = () => { const i = $("#pw"); const v = i.type === "password"; i.type = v ? "text" : "password"; $("#pweye").innerHTML = icon(v ? "eye-off" : "eye"); };
   $("#f-login").onsubmit = async (e) => {
@@ -907,5 +907,5 @@ VIEWS.conta = async () => {
   };
 };
 
-i18nDom({ fr: PARTNERS.fr, en: PARTNERS.en }, PATTERNS);
+i18nDom({ fr: PARTNERS.fr, en: PARTNERS.en, es: PARTNERS.es, de: PARTNERS.de, it: PARTNERS.it, nl: PARTNERS.nl, ar: PARTNERS.ar }, PATTERNS, PATTERNS_MORE);
 boot().catch((e) => { Auth.clear(); renderLogin(e?.code ? errText(e) : ""); });

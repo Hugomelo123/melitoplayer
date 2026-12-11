@@ -22,3 +22,201 @@
 
 /assets/config.js
   Cache-Control: no-cache
+
+# >>> gerado por tools/site/build.py (páginas privadas por língua)
+/en/account/set-password/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/en/account/set-password/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/en/account/recover/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/en/account/recover/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/en/activate/success/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/en/activate/success/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/fr/compte/mot-de-passe/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/fr/compte/mot-de-passe/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/fr/compte/recuperer/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/fr/compte/recuperer/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/fr/activer/succes/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/fr/activer/succes/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/pt/conta/definir/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/pt/conta/definir/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/pt/conta/recuperar/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/pt/conta/recuperar/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/pt/ativar/sucesso/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/pt/ativar/sucesso/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/es/cuenta/contrasena/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/es/cuenta/contrasena/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/es/cuenta/recuperar/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/es/cuenta/recuperar/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/es/activar/completado/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/es/activar/completado/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/de/konto/passwort/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/de/konto/passwort/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/de/konto/wiederherstellen/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/de/konto/wiederherstellen/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/de/aktivieren/erfolgreich/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/de/aktivieren/erfolgreich/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/it/account/password/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/it/account/password/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/it/account/recupero/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/it/account/recupero/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/it/attiva/completato/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/it/attiva/completato/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/nl/account/wachtwoord/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/nl/account/wachtwoord/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/nl/account/herstellen/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/nl/account/herstellen/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/nl/activeren/gelukt/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/nl/activeren/gelukt/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/ar/account/set-password/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/ar/account/set-password/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/ar/account/recover/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/ar/account/recover/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/ar/activate/success/
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/ar/activate/success/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+
+/ativar/sucesso/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
+# <<< fim do gerado

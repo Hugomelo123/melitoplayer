@@ -1,5 +1,5 @@
 // Site público: menu, valores comerciais vindos da base de dados, packs, capturas e estado dos serviços.
-import { $, $$, CFG, call, errorState, esc, fmtMoney, fmtNum, icon } from "/assets/core.js?v=6488700e43";
+import { $, $$, CFG, call, errorState, esc, fmtMoney, fmtNum, icon } from "/assets/core.js?v=067b56d19b";
 
 export const T = JSON.parse(document.getElementById("t")?.textContent || "{}");
 export const t = (k) => T[k] ?? k;
@@ -80,10 +80,10 @@ function renderPacks(i) {
 if ($(".capture-slot, [data-capture-tv]")) fetch("/assets/captures/manifest.json").then((r) => r.ok ? r.json() : []).then((list) => {
   for (const c of list) {
     const tv = $(`[data-capture-tv="${CSS.escape(c.name)}"]`);
-    if (tv) { const img = new Image(); img.decoding = "async"; img.alt = c.alt?.[document.documentElement.lang] || c.alt?.pt || ""; img.src = `/assets/captures/${c.name}.webp`; img.onload = () => tv.replaceChildren(img); }
+    if (tv) { const img = new Image(); img.decoding = "async"; img.alt = c.alt?.[document.documentElement.lang] || c.alt?.en || c.alt?.pt || ""; img.src = `/assets/captures/${c.name}.webp`; img.onload = () => tv.replaceChildren(img); }
     const s = $(`.capture-slot[data-capture="${CSS.escape(c.name)}"]`); if (!s) continue;
     const img = new Image(); img.loading = "lazy"; img.decoding = "async";
-    img.alt = c.alt?.[document.documentElement.lang] || c.alt?.pt || ""; img.src = `/assets/captures/${c.name}.webp`; s.append(img);
+    img.alt = c.alt?.[document.documentElement.lang] || c.alt?.en || c.alt?.pt || ""; img.src = `/assets/captures/${c.name}.webp`; s.append(img);
   }
 }).catch(() => {});
 

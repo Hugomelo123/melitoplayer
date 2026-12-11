@@ -1,7 +1,7 @@
 // MelitoPlayer Admin — contas individuais, 2 passos obrigatórios, papéis admin/suporte.
 // O servidor valida tudo (requireStaff + aal2); a interface só esconde o que o papel não pode fazer.
-import { ADMIN, PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=e8d9508061";
-import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, skeleton, toast } from "/assets/core.js?v=6488700e43";
+import { ADMIN, PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=9fc104ac4e";
+import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, skeleton, toast } from "/assets/core.js?v=067b56d19b";
 
 const root = $("#root");
 let TOKEN = null, ROLE = "support";
