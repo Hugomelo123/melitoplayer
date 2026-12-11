@@ -311,3 +311,4 @@ details.faq p { color: var(--text-2); margin-top: 10px; }
 .lang-list span { color: var(--text-3); font-size: var(--t-sm); }
 .lang-list a[dir="rtl"] { text-align: right; }
 .row.wrap-row { flex-wrap: wrap; } h2.h3 { font-size: var(--t-lg, 1.25rem); margin-top: 28px; }
+.lang-choose .lang-h1 { font-size: 1.05rem; font-weight: 500; color: var(--text-2); margin: -12px 0 0; text-align: center; }
