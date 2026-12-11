@@ -1,13 +1,13 @@
 // Portal do cliente e páginas de conta. Sem conta de cliente: a "sessão" é o código da TV + chave de 6 dígitos.
 // As listas são cifradas aqui (libsodium sealed box com a chave pública da TV); o servidor nunca as vê.
-import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errorState, errText, esc, fmtDate, fmtMoney, icon, normCode } from "/assets/core.js?v=f1d8273775";
-import { publicInfo, t } from "/assets/site.js?v=44a01b401d";
-import { sealForTv } from "/assets/vault.js?v=a6eeef6871";
+import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errorState, errText, esc, fmtDate, fmtMoney, icon, normCode } from "/assets/core.js?v=6488700e43";
+import { publicInfo, t } from "/assets/site.js?v=584b412c4c";
+import { sealForTv, sodium } from "/assets/vault.js?v=b245f8b60f";
 
 const page = document.body.className.replace(/^pg-/, "");
 const qs = new URLSearchParams(location.search);
 const msg = (el, kind, text) => { el.innerHTML = `<div class="notice ${kind}">${icon(kind === "bad" ? "circle-alert" : kind === "ok" ? "circle-check" : "info")}<span>${esc(text)}</span></div>`; };
-const err = (e) => errText(e?.code === "unknown_device" ? "device_not_found" : e?.code);
+const err = (e) => errText(e);
 const pairKey = (v) => String(v || "").replace(/\D/g, "");
 
 // ───────── Ativar / renovar ─────────
@@ -86,6 +86,7 @@ if (page === "listas") {
       S = await call("list-pair", { device_code: code, pair_key: key });
       sessionStorage.setItem("mp-tv", JSON.stringify({ code: S.device_code, token: S.upload_token, exp: S.expires_at }));
       $("#pair").hidden = true; $("#mgr").hidden = false; $("#dc").textContent = S.device_code;
+      sodium().catch(() => { /* volta a tentar ao guardar; aí mostra o erro */ });
       render(S.lists);
     } catch (er) { busy($("#go"), false); const d = $("#pair .notice")?.parentElement || $("#pair").appendChild(document.createElement("div")); msg(d, "bad", err(er)); }
   };
@@ -120,10 +121,15 @@ if (page === "listas") {
     if (!name) { $("#ln").setAttribute("aria-invalid", "true"); return; }
     busy($("#sv"), true);
     try {
-      const ciphertext = await sealForTv(S.tv_public_key, content);
+      let ciphertext;
+      try { ciphertext = await sealForTv(S.tv_public_key, content); }
+      catch { throw new ApiError("network", 0); }
       const r = await upload(editing ? { action: "update", list_id: editing, name, ciphertext } : { action: "add", name, source_type: type, ciphertext });
-      $("#cx").click(); render(r.lists);
-    } catch { /* mensagem já mostrada */ }
+      $("#lerr")?.replaceChildren(); $("#cx").click(); render(r.lists);
+    } catch (er) {
+      // Erros do servidor já foram mostrados por upload(); aqui só falta o caso sem ligação antes do envio.
+      if (er?.code === "network" && er.status === 0) msg($("#lerr") || $("#lf").appendChild(Object.assign(document.createElement("div"), { id: "lerr" })), "bad", errText(er));
+    }
     busy($("#sv"), false);
   };
 }

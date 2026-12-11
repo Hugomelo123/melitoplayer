@@ -1,5 +1,5 @@
 // Site público: menu, valores comerciais vindos da base de dados, packs, capturas e estado dos serviços.
-import { $, $$, CFG, call, errorState, esc, fmtMoney, fmtNum, icon } from "/assets/core.js?v=f1d8273775";
+import { $, $$, CFG, call, errorState, esc, fmtMoney, fmtNum, icon } from "/assets/core.js?v=6488700e43";
 
 export const T = JSON.parse(document.getElementById("t")?.textContent || "{}");
 export const t = (k) => T[k] ?? k;

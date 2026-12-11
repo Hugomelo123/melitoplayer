@@ -5,19 +5,28 @@
 // A chave privada deste dispositivo fica no IndexedDB cifrada com uma chave WebCrypto NÃO exportável
 // (um ficheiro copiado do browser não serve de nada fora dele). O servidor só vê texto cifrado.
 
-let S = null;
-export async function sodium() {
-  if (S) return S;
-  if (!globalThis.sodium) {
-    await loadScript("/assets/vendor/libsodium.js");
-    await loadScript("/assets/vendor/libsodium-wrappers.js");
-  }
-  await globalThis.sodium.ready;
-  S = globalThis.sodium;
-  return S;
+let S = null, P = null;
+/** Carrega a libsodium uma vez. Se falhar (sem internet), a próxima chamada volta a tentar em vez de ficar presa. */
+export function sodium() {
+  if (S) return Promise.resolve(S);
+  P ||= (async () => {
+    if (!globalThis.sodium?.ready) {
+      await loadScript("/assets/vendor/libsodium.js");
+      await loadScript("/assets/vendor/libsodium-wrappers.js");
+    }
+    await globalThis.sodium.ready;
+    S = globalThis.sodium;
+    return S;
+  })().catch((e) => { P = null; throw e; });
+  return P;
 }
 function loadScript(src) {
-  return new Promise((ok, bad) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => bad(new Error("load " + src)); document.head.append(s); });
+  return new Promise((ok, bad) => {
+    document.querySelector(`script[data-src="${src}"]`)?.remove();
+    const s = document.createElement("script"); s.src = src; s.dataset.src = src;
+    s.onload = ok; s.onerror = () => { s.remove(); bad(new Error("load " + src)); };
+    document.head.append(s);
+  });
 }
 const b64 = (u) => S.to_base64(u, S.base64_variants.ORIGINAL);
 const unb64 = (s) => S.from_base64(s, S.base64_variants.ORIGINAL);

@@ -89,8 +89,40 @@ const ERR = {
     insufficient_credits: "Not enough credits.", stripe_unavailable: "Payments aren’t available yet. Try again later or contact us.",
   },
 };
-const GENERIC = { pt: "Ocorreu um erro", fr: "Une erreur est survenue", en: "Something went wrong" };
-export const errText = (code) => (ERR[lang()] || ERR.pt)[code] || ERR.pt[code] || `${GENERIC[lang()] || GENERIC.pt} (${code}).`;
+// Mensagens por tipo de resposta, para códigos sem frase própria. Nunca se mostra o código técnico.
+const BY_STATUS = {
+  pt: { unavailable: "O serviço está temporariamente indisponível. Tenta de novo dentro de alguns minutos.", not_found: "Não encontrámos o que pediste. Atualiza a página e tenta de novo.",
+    conflict: "Os dados mudaram entretanto. Atualiza a página e tenta de novo.", too_large: "O conteúdo é demasiado grande.", generic: "Não foi possível concluir. Tenta de novo.",
+    upload_session_expired: "A ligação à TV expirou. Volta a escrever o código e a chave da TV.", too_many_lists: "Esta TV já tem o número máximo de listas. Apaga uma antes de adicionar outra.",
+    duplicate: "Este pedido já tinha sido feito." },
+  fr: { unavailable: "Le service est momentanément indisponible. Réessayez dans quelques minutes.", not_found: "Élément introuvable. Actualisez la page et réessayez.",
+    conflict: "Les données ont changé entre-temps. Actualisez la page et réessayez.", too_large: "Le contenu est trop volumineux.", generic: "Impossible de terminer. Réessayez.",
+    upload_session_expired: "La connexion à la TV a expiré. Saisissez à nouveau le code et la clé de la TV.", too_many_lists: "Cette TV a déjà le nombre maximal de listes. Supprimez-en une avant d’en ajouter une autre.",
+    duplicate: "Cette demande avait déjà été faite." },
+  en: { unavailable: "The service is temporarily unavailable. Try again in a few minutes.", not_found: "We couldn’t find that. Refresh the page and try again.",
+    conflict: "The data changed in the meantime. Refresh the page and try again.", too_large: "The content is too large.", generic: "That didn’t work. Please try again.",
+    upload_session_expired: "The link to the TV has expired. Enter the TV code and key again.", too_many_lists: "This TV already has the maximum number of lists. Delete one before adding another.",
+    duplicate: "This request had already been made." },
+};
+// Códigos do servidor que dizem o mesmo que uma frase já existente.
+const ALIAS = {
+  wrong_pair_key: "bad_key", too_many_wrong_keys: "locked", too_many_requests: "rate_limited", unknown_device: "device_not_found", invalid_code: "invalid_device_code",
+  invalid_device: "invalid_device_code", unknown_target_device: "device_not_found", invalid_upload_token: "upload_session_expired", duplicate_request: "duplicate",
+  admin_disabled: "unavailable", auth_unavailable: "unavailable", auth_keys_unavailable: "unavailable", signing_key_unavailable: "unavailable", internal: "unavailable",
+  body_too_large: "too_large", invalid_email: "invalid_input", invalid_fields: "invalid_input", missing_fields: "invalid_input", invalid_name: "invalid_input",
+};
+const STATUS_KEY = (st) => st === 0 ? "network" : st === 401 ? "unauthorized" : st === 403 ? "forbidden" : st === 404 ? "not_found" : st === 409 ? "conflict"
+  : st === 413 ? "too_large" : st === 423 ? "locked" : st === 429 ? "rate_limited" : st >= 500 ? "unavailable" : st === 400 || st === 422 ? "invalid_input" : "generic";
+const pick = (k) => { const l = lang(); return (ERR[l] || {})[k] || (BY_STATUS[l] || {})[k] || ERR.pt[k] || BY_STATUS.pt[k]; };
+/** Texto para mostrar: aceita o erro (ApiError) ou só o código. Códigos sem frase caem na frase do tipo de resposta. */
+export const errText = (x) => {
+  const code = typeof x === "string" ? x : (x?.code || "network");
+  const hit = pick(code) || (ALIAS[code] && pick(ALIAS[code]));
+  if (hit) return hit;
+  const st = typeof x === "object" && x ? x.status : Number((/^http_(\d+)$/.exec(code) || [])[1] ?? NaN);
+  if (typeof console !== "undefined") console.warn("erro do servidor sem frase própria:", code, st);
+  return pick(Number.isFinite(st) ? STATUS_KEY(st) : (code.startsWith("invalid_") || code.startsWith("missing_") ? "invalid_input" : "generic"));
+};
 
 export class ApiError extends Error { constructor(code, status, body) { super(code); this.code = code; this.status = status; this.body = body; } }
 
@@ -193,7 +225,7 @@ export function confirmDlg({ title, body = "", ok = "Confirmar", cancel = "Cance
 }
 export const skeleton = (rows = 5) => Array.from({ length: rows }, () => `<div class="skeleton sk-row"></div>`).join("");
 export const emptyState = (ic, title, text = "", action = "") => `<div class="empty">${icon(ic)}<h4>${esc(title)}</h4>${text ? `<p>${esc(text)}</p>` : ""}${action}</div>`;
-export const errorState = (e, retryId = "") => `<div class="notice bad state-error"><span>${icon("circle-alert")} ${esc(errText(e?.code || "network"))}</span>${retryId ? `<button class="btn sm" id="${retryId}">${icon("refresh-cw", "sm")}${({ pt: "Tentar de novo", fr: "Réessayer", en: "Try again" })[lang()] || "Tentar de novo"}</button>` : ""}</div>`;
+export const errorState = (e, retryId = "") => `<div class="notice bad state-error"><span>${icon("circle-alert")} ${esc(errText(e || "network"))}</span>${retryId ? `<button class="btn sm" id="${retryId}">${icon("refresh-cw", "sm")}${({ pt: "Tentar de novo", fr: "Réessayer", en: "Try again" })[lang()] || "Tentar de novo"}</button>` : ""}</div>`;
 export const busy = (btn, on) => { if (!btn) return; btn.toggleAttribute("disabled", on); btn.setAttribute("aria-busy", on ? "true" : "false"); };
 
 // ───────── tradução dos painéis (Partners/Admin) ─────────

@@ -1,7 +1,7 @@
 // MelitoPlayer Admin — contas individuais, 2 passos obrigatórios, papéis admin/suporte.
 // O servidor valida tudo (requireStaff + aal2); a interface só esconde o que o papel não pode fazer.
-import { ADMIN, PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=46dd5d11eb";
-import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, skeleton, toast } from "/assets/core.js?v=f1d8273775";
+import { ADMIN, PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=e8d9508061";
+import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, skeleton, toast } from "/assets/core.js?v=6488700e43";
 
 const root = $("#root");
 let TOKEN = null, ROLE = "support";
@@ -30,12 +30,12 @@ async function api(action, body = {}) {
       throw e;
     }
     if (e instanceof ApiError && e.code === "password_change_required") { renderChangePassword(true); throw e; }
-    if (e instanceof ApiError && (e.status === 401 || e.code === "mfa_required")) { Auth.clear(); renderLogin(errText(e.code)); }
+    if (e instanceof ApiError && (e.status === 401 || e.code === "mfa_required")) { Auth.clear(); renderLogin(errText(e)); }
     throw e;
   }
 }
 
-const loginShell = (inner) => `<main class="login"><div class="card">
+const loginShell = (inner) => `<main class="login"><h1 class="sr-only">MelitoPlayer Admin</h1><div class="card">
   <a class="brand" href="/"><img src="/assets/img/simbolo-m-96.webp" alt="" width="37" height="32"><span>MelitoPlayer</span><span class="role">Admin</span></a>${inner}${langSwitch()}</div></main>`;
 const eyeToggle = (inp, btn) => { $(btn).onclick = () => { const i = $(inp); const v = i.type === "password"; i.type = v ? "text" : "password"; $(btn).innerHTML = icon(v ? "eye-off" : "eye"); }; };
 
@@ -47,7 +47,7 @@ function renderLogin(msg = "") {
       <div class="field"><label for="em">Email</label><div class="ifield">${icon("mail")}<input class="input" id="em" type="email" autocomplete="username" required></div></div>
       <div class="field"><label for="pw">Palavra-passe</label><div class="ifield">${icon("lock")}<input class="input" id="pw" type="password" autocomplete="current-password" required><button type="button" class="act" id="pweye" aria-label="Mostrar palavra-passe">${icon("eye")}</button></div></div>
       <button class="btn primary block lg" id="go">Entrar</button>
-      <div class="row" style="justify-content:space-between"><a href="#" id="forgot" class="faint" style="font-size:var(--t-sm)">Esqueci-me da palavra-passe</a>
+      <div class="row" style="justify-content:space-between"><a href="#" id="forgot" class="faint tap" style="font-size:var(--t-sm)">Esqueci-me da palavra-passe</a>
       ${deviceToken() ? `<span class="badge ok" title="Neste browser não é pedido o código de 2 passos">${icon("shield-check", "sm")}Dispositivo de confiança</span>` : ""}</div>
     </form>`);
   eyeToggle("#pw", "#pweye");
@@ -60,7 +60,7 @@ function renderLogin(msg = "") {
       await afterPassword();
     } catch (err) {
       busy($("#go"), false);
-      renderLogin(err.status === 400 ? "Email ou palavra-passe errados." : errText(err.code));
+      renderLogin(err.status === 400 ? "Email ou palavra-passe errados." : errText(err));
     }
   };
 }
@@ -68,7 +68,7 @@ function renderLogin(msg = "") {
 /** Depois da palavra-passe: dispositivo de confiança entra logo; senão pede o código (ou ativa o 2FA). */
 async function afterPassword() {
   let w;
-  try { w = await rawApi("whoami"); } catch (e) { Auth.clear(); return renderLogin(errText(e.code)); }
+  try { w = await rawApi("whoami"); } catch (e) { Auth.clear(); return renderLogin(errText(e)); }
   if (w.mfa === "trusted" || w.mfa === "aal2") return w.must_change_password ? renderChangePassword(true) : boot();
   if (deviceToken()) setDevice("");   // o dispositivo deixou de ser de confiança (expirou, foi revogado ou a palavra-passe mudou)
   const fs = (await Auth.factors(Auth.get().access)).filter((f) => f.status === "verified");
@@ -146,7 +146,7 @@ function renderChangePassword(forced, thenCodes = false) {
       const w = await rawApi("whoami");
       if (thenCodes || !w.recovery_codes_left) return renderRecoveryCodes(true);
       await boot();
-    } catch (err) { busy($("#go"), false); if (err.code !== "mfa_step_up") toast(errText(err.code), "bad"); }
+    } catch (err) { busy($("#go"), false); if (err.code !== "mfa_step_up") toast(errText(err), "bad"); }
   };
 }
 
@@ -194,7 +194,7 @@ function renderForgot(email = "") {
 
 /** Link de recuperação aberto: confirma o 2FA (ou usa um código de recuperação) e define a palavra-passe nova. */
 async function recoveryFromLink() {
-  let w; try { w = await rawApi("whoami"); } catch (e) { Auth.clear(); return renderLogin(errText(e.code)); }
+  let w; try { w = await rawApi("whoami"); } catch (e) { Auth.clear(); return renderLogin(errText(e)); }
   const fs = (await Auth.factors(Auth.get().access)).filter((f) => f.status === "verified");
   if (!fs.length) return renderEnroll({ ...w, must_change_password: true });
   root.innerHTML = loginShell(`<form class="panel body grid" id="f">
@@ -225,7 +225,7 @@ function renderRecoveryCode(fromLink = false) {
       toast("Código aceite. Ativa agora a aplicação de autenticação.", "ok");
       const w = await rawApi("whoami");
       renderEnroll({ ...w, must_change_password: w.must_change_password || fromLink });
-    } catch (err) { busy($("#go"), false); toast(errText(err.code), "bad"); }
+    } catch (err) { busy($("#go"), false); toast(errText(err), "bad"); }
   };
 }
 
@@ -236,14 +236,14 @@ async function boot() {
   try { w = await rawApi("whoami"); } catch (e) {
     // Conta de parceiro no mesmo browser: recusa legítima (403 not_staff). Não fecha a sessão dela.
     if (e instanceof ApiError && e.code === "not_staff") {
-      root.innerHTML = `<main class="login"><div class="card"><div class="panel body grid">
-        <div class="notice bad">${icon("circle-alert")}<span>${esc(errText(e.code))}</span></div>
+      root.innerHTML = `<main class="login"><h1 class="sr-only">MelitoPlayer Admin</h1><div class="card"><div class="panel body grid">
+        <div class="notice bad">${icon("circle-alert")}<span>${esc(errText(e))}</span></div>
         <button class="btn primary block" id="other">Entrar com outra conta</button>
         <a class="btn block" href="/parceiros/painel/">Ir para o painel Partners</a></div></div></main>`;
       $("#other").addEventListener("click", () => { Auth.clear(); renderLogin(); });
       return;
     }
-    Auth.clear(); return renderLogin(e?.code ? errText(e.code) : "");
+    Auth.clear(); return renderLogin(e?.code ? errText(e) : "");
   }
   if (w.mfa === "aal1") return afterPassword();
   if (w.must_change_password) return renderChangePassword(true);
@@ -255,13 +255,13 @@ async function boot() {
 const NAV = [
   ["", "house", "Visão geral"], ["aparelhos", "tv", "Aparelhos"], ["parceiros", "users", "Parceiros"],
   ["encomendas", "receipt", "Créditos e pagamentos"], ["escaloes", "package", "Escalões e preços"], ["mensagens", "megaphone", "Comunicações"],
-  ["definicoes", "settings", "Definições"], ["versoes", "download", "Versões e OTA"], ["saude", "activity", "Monitorização"],
+  ["definicoes", "settings", "Definições"], ["versoes", "download", "Versões e OTA"], ["saude", "activity", "Monitorização"], ["desempenho", "cpu", "Desempenho", "admin"],
   ["auditoria", "history", "Auditoria"], ["equipa", "shield-check", "Equipa", "admin"], ["conta", "user-cog", "Minha conta"],
 ];
 const SUB = {
   "": "Resumo do sistema, das operações e dos pagamentos.", aparelhos: "Todas as TVs registadas e as suas licenças.", parceiros: "Parceiros, subs, escalões e aprovações.",
   encomendas: "Compras de créditos dos parceiros.", escaloes: "Packs, preços e benefícios. O site e os painéis leem daqui.", mensagens: "Mensagens para as TVs.",
-  definicoes: "Valores do sistema. Cada alteração fica na auditoria.", versoes: "Atualizações da app nas três origens.", saude: "Falhas, listas e tarefas agendadas.",
+  definicoes: "Valores do sistema. Cada alteração fica na auditoria.", versoes: "Atualizações da app nas três origens.", saude: "Falhas, listas e tarefas agendadas.", desempenho: "Métricas reais das TVs durante uma monitorização temporária.",
   auditoria: "Quem fez o quê, e quando.", equipa: "Contas da equipa e papéis.", conta: "A tua conta.",
 };
 function shell() {
@@ -320,7 +320,7 @@ const dlgForm = (title, inner, ok = "Guardar") => new Promise((resolve) => {
   document.body.append(d); d.showModal();
   d.addEventListener("close", () => { const r = d.returnValue === "ok" ? Object.fromEntries([...d.querySelectorAll("[name]")].map((i) => [i.name, i.type === "checkbox" ? i.checked : i.value])) : null; d.remove(); resolve(r); });
 });
-const run = async (fn, okMsg) => { try { const r = await fn(); if (okMsg) toast(okMsg, "ok"); route(); return r; } catch (e) { toast(errText(e.code), "bad"); } };
+const run = async (fn, okMsg) => { try { const r = await fn(); if (okMsg) toast(okMsg, "ok"); route(); return r; } catch (e) { toast(errText(e), "bad"); } };
 
 // ───────── visão geral ─────────
 const ALERTS = { clones_7d: "Suspeitas de cópia (7 dias)", crashes_24h: "Falhas da app (24 h)", price_mismatch_7d: "Preço do Stripe diferente do configurado", list_failures_7d: "Listas que falharam na TV (7 dias)", payment_issues_30d: "Disputas ou pagamentos com valor errado", orders_to_validate: "Encomendas à espera de validação", partners_pending: "Parceiros à espera de aprovação" };
@@ -479,6 +479,7 @@ V.parceiro = async (id) => {
      ${r.price ? `<dt>Preço atual</dt><dd>${fmtMoney(r.price.unit_price_cents)} / crédito · recarga mín. ${fmtNum(r.price.min_topup_credits)}${r.price.source === "protected" ? ` · <span class="badge ok">protegida até ${fmtDate(r.price.protected_until)}</span>` : ""}</dd>` : ""}
      <dt>Limites</dt><dd>${p.parent_id ? "—" : `${fmtNum(p.max_subs_override ?? tier?.max_subs)} subs${p.max_subs_override != null ? " (individual)" : ""} · `}${fmtNum(p.dns_limit_override ?? tier?.dns_limit)} servidores DNS (${fmtNum(r.dns_entries)} usados)</dd>
      <dt>Conta</dt><dd>${p.has_account ? esc(p.login_email) : "<span class='faint'>sem conta (chave antiga)</span>"}</dd>
+     <dt>Chave antiga</dt><dd>${p.legacy_key_last_used_at ? `usada a ${esc(fmtDate(p.legacy_key_last_used_at, true))}` : "<span class='faint'>sem uso registado</span>"}</dd>
      <dt>Contacto</dt><dd>${esc(p.contact_email || "—")} · ${esc(p.contact_whatsapp || "—")}</dd>
      <dt>Marca</dt><dd>${p.brand_name ? `${esc(p.brand_name)} ${p.brand_published ? "<span class='badge ok'>publicada</span>" : ""}` : "—"}</dd>
      ${p.status_reason ? `<dt>Motivo</dt><dd>${esc(p.status_reason)}</dd>` : ""}<dt>Aprovado</dt><dd>${p.approved_at ? `${fmtDate(p.approved_at)} · ${esc(p.approved_by)}` : "—"}</dd></dl></div></div>
@@ -631,6 +632,138 @@ V.saude = async () => {
    <div class="panel"><header><h3>Falhas por modelo</h3></header><div class="body">${r.crashes.by_model.map((x) => `<div class="row" style="justify-content:space-between"><span>${esc(x.model)}</span><span>${x.n}</span></div>`).join("") || "<span class='faint'>Sem falhas.</span>"}</div></div></div>
    <div class="panel"><header><h3>Tarefas agendadas</h3></header>${r.jobs.length ? `<div class="table-wrap"><table class="t"><tbody>${r.jobs.map((j) => `<tr><td class="mono">${esc(j.job)}</td><td><span class="badge ${j.status === "ok" ? "ok" : "bad"}">${esc(j.status)}</span></td><td class="faint">${fmtDate(j.started_at, true)}</td><td class="faint">${esc(j.detail ? JSON.stringify(j.detail).slice(0, 80) : "")}</td></tr>`).join("")}</tbody></table></div>` : `<div class="body faint">Ainda sem execuções registadas.</div>`}</div>`;
 };
+// ───────── desempenho (monitorização temporária, só administradores) ─────────
+// Tudo o que aparece aqui foi medido nas TVs que aceitaram; nada é estimado. Sem dados: "—".
+const PERF_DUR = { 24: "24 horas", 48: "48 horas", 168: "7 dias", 720: "30 dias" };
+const PERF_RAM = ["≤1 GB", "2 GB", "3–4 GB", "≥6 GB", "?"];
+const ms = (v) => v == null || v === "" ? "—" : Number(v) >= 10000 ? `${(Number(v) / 1000).toFixed(1)} s` : `${fmtNum(Number(v))} ms`;
+const pctOf = (a, b) => Number(b) > 0 ? `${(100 * Number(a) / Number(b)).toFixed(1)} %` : "—";
+function lineChart(vals, label, unit = "") {
+  const W = 600, H = 140, P = 8;
+  if (vals.length < 2) return `<div class="faint" style="font-size:var(--t-sm)">Ainda sem pontos suficientes para o gráfico.</div>`;
+  const max = Math.max(1, ...vals);
+  const pts = vals.map((v, i) => [P + (i * (W - 2 * P)) / (vals.length - 1), H - P - (v / max) * (H - 2 * P)]);
+  const line = pts.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(" ");
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
+    ${[0.25, 0.5, 0.75].map((f) => `<line x1="0" x2="${W}" y1="${(H * f).toFixed(1)}" y2="${(H * f).toFixed(1)}" stroke="#1f2a38" stroke-width="1"/>`).join("")}
+    <path d="${line}" fill="none" stroke="#4aa6ff" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>
+    <div class="row faint" style="justify-content:space-between;font-size:var(--t-xs)"><span>máx. ${fmtNum(max)}${unit}</span><span>${fmtNum(vals[vals.length - 1])}${unit} (última hora)</span></div>`;
+}
+const share = (parts) => {
+  const tot = parts.reduce((a, p) => a + Number(p[1] || 0), 0);
+  if (!tot) return `<span class="faint">Sem dados.</span>`;
+  const colors = ["#2a95ff", "#e9b464", "#5fd08a", "#e06c75"];
+  return `<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#1f2a38">${parts.map((p, i) => `<span title="${esc(p[0])}" style="width:${(100 * Number(p[1]) / tot).toFixed(2)}%;background:${colors[i % 4]}"></span>`).join("")}</div>
+    <div class="row" style="gap:14px;flex-wrap:wrap;margin-top:6px;font-size:var(--t-xs)">${parts.map((p, i) => `<span><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${colors[i % 4]};margin-right:5px"></span>${esc(p[0])}: <strong>${fmtNum(Number(p[1]))}</strong> (${pctOf(p[1], tot)})</span>`).join("")}</div>`;
+};
+// Exatos: sobre os valores enviados (até ao limite por lote). Todas: histograma completo (resolução de 5 %).
+const pctRow = (label, p, h) => `<tr><td>${esc(label)}</td><td class="num">${fmtNum(Number(p?.n || 0))}</td><td class="num">${ms(p?.p50)}</td><td class="num">${ms(p?.p90)}</td><td class="num">${ms(p?.p99)}</td><td class="num" data-hide-sm>${ms(p?.max)}</td>
+  <td class="num" data-hide-sm>${h && h.n ? `${fmtNum(h.n)} · ${ms(h.p50)} / ${ms(h.p90)} / ${ms(h.p99)}` : "—"}</td></tr>`;
+const csvCell = (v) => { const x = v == null ? "" : String(v); return /[",;\n]/.test(x) ? `"${x.replaceAll('"', '""')}"` : x; };
+const toCsv = (rows, cols) => [cols.join(","), ...rows.map((r) => cols.map((c) => csvCell(r[c])).join(","))].join("\n");
+const download = (name, text) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+const RANK = { first: ["Primeira imagem mais lenta", (x) => Number(x.first_frame_p50 ?? -1)], jank: ["Mais quadros lentos", (x) => Number(x.ui_frames) > 0 ? Number(x.ui_janky) / Number(x.ui_frames) : -1],
+  drop: ["Mais fotogramas perdidos", (x) => Number(x.play_s) > 0 ? Number(x.frames_dropped) / Number(x.play_s) : -1], fail: ["Mais falhas", (x) => Number(x.failures)],
+  cpu: ["Mais CPU", (x) => Number(x.cpu_avg ?? -1)], ram: ["Mais RAM", (x) => Number(x.pss_max_mb ?? -1)] };
+
+V.desempenho = async (arg) => {
+  if (!isAdmin()) { $("#view").innerHTML = emptyState("lock", "Só administradores."); return; }
+  const r = await api("perf_campaigns");
+  const camps = r.campaigns;
+  const active = camps.find((c) => c.active);
+  const sel = camps.find((c) => c.id === arg) || active || camps[0];
+  $("#phx").innerHTML = active ? `<button class="btn danger" id="pstop">${icon("circle-x", "sm")}Parar agora</button>`
+    : `<button class="btn primary" id="pnew">${icon("plus", "sm")}Nova monitorização</button>`;
+  const head = active
+    ? `<div class="notice ok">${icon("activity")}<span class="grow">Monitorização ativa: <strong>${active.scope === "all" ? "todos os aparelhos que aceitarem" : `${fmtNum(active.chosen_devices)} aparelhos escolhidos`}</strong>, desde ${fmtDate(active.starts_at, true)}. Termina sozinha a ${fmtDate(active.ends_at, true)}. ${fmtNum(active.reporting_devices)} aparelhos já enviaram ${fmtNum(active.samples)} lotes.</span></div>`
+    : `<div class="notice">${icon("info")}<span class="grow">Nenhuma monitorização ativa. As TVs não recolhem nada fora de uma monitorização, e cada cliente tem de aceitar no ecrã da TV.</span></div>`;
+  if (!sel) {
+    $("#view").innerHTML = `${head}${emptyState("cpu", "Ainda não houve nenhuma monitorização.")}`;
+  } else {
+    $("#view").innerHTML = `${head}
+     <div class="toolbar">
+       <select class="input" style="width:auto;flex:1 1 200px" id="pc" aria-label="Monitorização">${camps.map((c) => `<option value="${c.id}" ${c.id === sel.id ? "selected" : ""}>${esc(fmtDate(c.starts_at))} · ${c.scope === "all" ? "global" : `${c.chosen_devices} aparelhos`}${c.active ? " · ativa" : c.stopped_at ? " · parada" : " · terminada"}</option>`).join("")}</select>
+       <select class="input" style="width:auto;flex:1 1 200px" id="fm" aria-label="Modelo"><option value="">Todos os modelos</option></select>
+       <select class="input" style="width:auto;flex:1 1 200px" id="fa" aria-label="Versão do Android"><option value="">Todas as versões do Android</option></select>
+       <select class="input" style="width:auto;flex:1 1 200px" id="fv" aria-label="Versão da app"><option value="">Todas as versões da app</option></select>
+       <select class="input" style="width:auto;flex:1 1 200px" id="fr" aria-label="RAM"><option value="">Toda a RAM</option></select>
+     </div><div id="pv" class="vgrid">${skeleton(6)}</div>`;
+    let rk = "";
+    const load = async () => {
+      const f = { campaign_id: $("#pc").value, model: $("#fm").value || null, android: $("#fa").value || null, version: $("#fv").value || null, ram: $("#fr").value || null };
+      const s = await api("perf_stats", f);
+      const fill = (id, vals, fmt = (x) => x) => { const el = $(id); const cur = el.value; el.innerHTML = el.options[0].outerHTML + vals.map((v) => `<option value="${esc(v)}" ${String(v) === cur ? "selected" : ""}>${esc(fmt(v))}</option>`).join(""); };
+      fill("#fm", [...s.facets.models].sort()); fill("#fa", [...s.facets.androids].sort((a, b) => a - b), (v) => `Android API ${v}`);
+      fill("#fv", [...s.facets.versions].sort()); fill("#fr", PERF_RAM.filter((x) => s.facets.rams.includes(x)));
+      const m = s.summary; const H = s.hist_percentiles || {}; const rl = s.reliability || {};
+      if (!m.samples) { $("#pv").innerHTML = emptyState("cpu", "Ainda não chegaram dados com estes filtros. As TVs enviam um lote a cada 15 minutos."); return; }
+      const fails = Number(m.crashes) + Number(m.native_crashes) + Number(m.anrs);
+      const dropMin = Number(m.play_s) > 0 ? (Number(m.frames_dropped) / (Number(m.play_s) / 60)).toFixed(2) : "—";
+      $("#pv").innerHTML = `
+       <div class="stats">${stat("monitor", fmtNum(m.devices), "Aparelhos com dados")}${stat("cpu", m.cpu_avg == null ? "—" : `${m.cpu_avg} % / ${m.cpu_max} %`, "CPU da app: média / máx. (% de 1 núcleo)")}
+         ${stat("hard-drive", m.pss_avg_mb == null ? "—" : `${m.pss_avg_mb} / ${m.pss_max_mb} MB`, "RAM da app: média / máx.")}${stat("triangle-alert", fmtNum(fails), `Crashes ${fmtNum(Number(m.crashes) + Number(m.native_crashes))} · ANR ${fmtNum(m.anrs)}`)}</div>
+       <div class="panel"><header><h3>Tempos medidos</h3><span class="faint">${fmtNum(m.samples)} lotes · ${fmtDate(m.first_at, true)} a ${fmtDate(m.last_at, true)}</span></header>
+        <div class="table-wrap"><table class="t"><thead><tr><th></th><th class="num">Medições</th><th class="num">p50</th><th class="num">p90</th><th class="num">p99</th><th class="num" data-hide-sm>Máx.</th><th class="num" data-hide-sm>Todas as medições: n · p50 / p90 / p99 (±5 %)</th></tr></thead><tbody>
+         ${pctRow("Arranque a frio", m.startup_ms, H.startup_ms)}${pctRow("Primeira imagem (abrir canal ou filme)", m.first_frame_ms, H.first_frame_ms)}${pctRow("Mudança de canal (▲▼)", m.zap_ms, H.zap_ms)}
+         ${pctRow("Receção de listas (envio no site → TV)", m.list_receive_ms, H.list_receive_ms)}${pctRow("Importação de listas", m.list_import_ms, H.list_import_ms)}</tbody></table></div></div>
+       <div class="panel"><header><h3>Fiabilidade</h3></header><div class="body">
+         <p>Aparelhos com pelo menos um crash ou ANR: <strong>${pctOf(rl.devices_with_failures, rl.devices)}</strong> (${fmtNum(rl.devices_with_failures)} de ${fmtNum(rl.devices)}).</p>
+         <p>Medição completa (crashes Java e nativos e ANR, Android 11+): ${fmtNum(rl.devices_full_measure)} aparelhos${Number(rl.devices_full_measure) ? `, dos quais <strong>${pctOf(rl.full_measure_with_failures, rl.devices_full_measure)}</strong> com falhas; sessões sem falhas: <strong>${Number(rl.sessions_full_measure) ? pctOf(Math.max(0, Number(rl.sessions_full_measure) - Number(rl.failures_full_measure)), rl.sessions_full_measure) : "—"}</strong> de ${fmtNum(rl.sessions_full_measure)} sessões` : ""}.</p>
+         ${Number(rl.devices) > Number(rl.devices_full_measure) ? `<p class="faint" style="font-size:var(--t-sm)">Nos ${fmtNum(Number(rl.devices) - Number(rl.devices_full_measure))} aparelhos com Android 6 a 10 só os crashes Java são medidos: crashes nativos e ANR não são detetados, por isso ali "0" não quer dizer "sem falhas".</p>` : ""}</div></div>
+       <div class="split">
+        <div class="panel"><header><h3>CPU média da app por hora</h3></header><div class="body">${lineChart(s.series.map((x) => Number(x.cpu_avg || 0)), "CPU média por hora", " %")}</div></div>
+        <div class="panel"><header><h3>RAM média da app por hora</h3></header><div class="body">${lineChart(s.series.map((x) => Number(x.pss_avg_mb || 0)), "RAM média por hora", " MB")}</div></div></div>
+       <div class="split">
+        <div class="panel"><header><h3>Fluidez da interface</h3><span class="faint">Android 7+</span></header><div class="body">
+          <p>Quadros lentos (acima de 1,5 × o tempo de um quadro): <strong>${pctOf(m.ui_janky, m.ui_frames)}</strong>; muito lentos (acima de 50 ms): <strong>${pctOf(m.ui_slow, m.ui_frames)}</strong>, em ${fmtNum(Number(m.ui_frames))} quadros desenhados.</p>
+          ${lineChart(s.series.map((x) => Number(x.ui_frames) > 0 ? Math.round(1000 * Number(x.ui_janky) / Number(x.ui_frames)) / 10 : 0), "Quadros lentos por hora", " %")}</div></div>
+        <div class="panel"><header><h3>Reprodução</h3></header><div class="body">
+          <p>${fmtNum(Math.round(Number(m.play_s) / 60))} min reproduzidos · <strong>${fmtNum(Number(m.frames_dropped))}</strong> fotogramas perdidos (${dropMin} por minuto).</p>
+          <p>Interrupções: <strong>${fmtNum(Number(m.rebuffers))}</strong> (${ms(Number(m.rebuffers) ? Math.round(Number(m.rebuffer_ms) / Number(m.rebuffers)) : null)} em média). Recuperações depois de erro: <strong>${fmtNum(Number(m.recover_ok))}</strong> com sucesso, <strong>${fmtNum(Number(m.recover_fail))}</strong> sem sucesso.</p>
+          <div style="margin-top:8px">${share([["Hardware", m.decoder_hw], ["Software", m.decoder_sw]])}</div></div></div></div>
+       <div class="split">
+        <div class="panel"><header><h3>Resolução, codec e bitrate</h3></header>${s.video.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Resolução</th><th>Codec</th><th class="num">Vezes</th><th class="num">Bitrate médio</th></tr></thead><tbody>${s.video.map((v) => `<tr><td class="mono">${esc(v.res)}</td><td>${esc(v.codec)}</td><td class="num">${fmtNum(v.n)}</td><td class="num">${v.kbps_avg == null ? "—" : `${fmtNum(Number(v.kbps_avg))} kbit/s`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="body faint">Sem reproduções.</div>`}</div>
+        <div class="panel"><header><h3>Erros técnicos</h3></header>${s.errors.length ? `<div class="table-wrap"><table class="t"><tbody>${s.errors.map((e) => `<tr><td class="mono" style="font-size:var(--t-xs)">${esc(e.code)}</td><td class="num">${fmtNum(e.n)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="body faint">Sem erros.</div>`}</div></div>
+       <div class="panel"><header><h3>Por versão da app</h3></header><div class="table-wrap"><table class="t cards"><thead><tr><th>Versão</th><th class="num">Aparelhos</th><th class="num">1.ª imagem p50</th><th class="num">Troca p50</th><th class="num">CPU média</th><th class="num">RAM máx.</th><th class="num">Quadros lentos</th><th class="num">Perdidos/min</th><th class="num">Falhas / sessões</th></tr></thead><tbody>
+         ${(s.by_version || []).map((x) => `<tr><td class="mono">${esc(x.app_version || "?")}</td><td class="num">${fmtNum(x.devices)}</td><td class="num">${ms(x.first_frame_p50)}</td><td class="num">${ms(x.zap_p50)}</td><td class="num">${x.cpu_avg == null ? "—" : `${x.cpu_avg} %`}</td><td class="num">${x.pss_max_mb == null ? "—" : `${x.pss_max_mb} MB`}</td><td class="num">${pctOf(x.ui_janky, x.ui_frames)}</td><td class="num">${Number(x.play_s) > 0 ? (Number(x.frames_dropped) / (Number(x.play_s) / 60)).toFixed(2) : "—"}</td><td class="num">${fmtNum(x.failures)} / ${Number(x.sessions) ? fmtNum(x.sessions) : "—"}</td></tr>`).join("")}</tbody></table></div></div>
+       <div class="panel"><header><h3>Por modelo</h3><select class="input" style="width:auto" id="rk" aria-label="Ordenar"><option value="">Mais aparelhos</option>${Object.entries(RANK).map(([k, [l]]) => `<option value="${k}">Piores: ${esc(l)}</option>`).join("")}</select></header><div class="table-wrap"><table class="t cards"><thead><tr><th>Modelo</th><th>Android</th><th>RAM</th><th class="num">Aparelhos</th><th class="num">1.ª imagem p50</th><th class="num">CPU média</th><th class="num">RAM máx.</th><th class="num">Quadros lentos</th><th class="num">Perdidos/min</th><th class="num">Falhas</th></tr></thead><tbody>
+         ${(rk && RANK[rk] ? [...s.by_model].sort((a, b) => RANK[rk][1](b) - RANK[rk][1](a)) : s.by_model).map((x) => `<tr><td>${esc(x.model || "?")}</td><td>${esc(x.android ?? "?")}</td><td>${esc(x.ram_bucket)}</td><td class="num">${fmtNum(x.devices)}</td><td class="num">${ms(x.first_frame_p50)}</td><td class="num">${x.cpu_avg == null ? "—" : `${x.cpu_avg} %`}</td><td class="num">${x.pss_max_mb == null ? "—" : `${x.pss_max_mb} MB`}</td><td class="num">${pctOf(x.ui_janky, x.ui_frames)}</td><td class="num">${Number(x.play_s) > 0 ? (Number(x.frames_dropped) / (Number(x.play_s) / 60)).toFixed(2) : "—"}</td><td class="num">${fmtNum(x.failures)}</td></tr>`).join("")}</tbody></table></div></div>
+       <div class="panel"><header><h3>Por aparelho</h3><span class="faint">Pseudónimo diferente em cada monitorização (não é o código do aparelho)</span></header><div class="table-wrap"><table class="t cards"><thead><tr><th>Aparelho</th><th>Modelo</th><th>Android</th><th>RAM</th><th>Versão</th><th class="num">CPU média / máx.</th><th class="num">RAM máx.</th><th class="num">Descodificação SW</th><th class="num">Falhas</th><th>Último lote</th></tr></thead><tbody>
+         ${s.by_device.map((x) => `<tr><td class="mono">${esc(x.subject.slice(0, 8))}</td><td>${esc(x.model || "?")}</td><td>${esc(x.android ?? "?")}</td><td>${esc(x.ram_bucket)}</td><td class="mono">${esc(x.app_version || "?")}</td><td class="num">${x.cpu_avg == null ? "—" : `${x.cpu_avg} % / ${x.cpu_max} %`}</td><td class="num">${x.pss_max_mb == null ? "—" : `${x.pss_max_mb} MB`}</td><td class="num">${pctOf(x.decoder_sw, Number(x.decoder_sw) + Number(x.decoder_hw))}</td><td class="num">${fmtNum(x.failures)}</td><td class="faint">${fmtDate(x.last_at, true)}</td></tr>`).join("")}</tbody></table></div></div>
+       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="csv1">${icon("download", "sm")}CSV por aparelho</button><button class="btn" id="csv2">${icon("download", "sm")}CSV por modelo</button><button class="btn" id="csv3">${icon("download", "sm")}CSV por versão</button></div>
+       <p class="faint" style="font-size:var(--t-sm)">Só dados técnicos agregados, medidos nas TVs que aceitaram. Nunca canais, listas, URLs, DNS ou credenciais. Retenção em Definições › perf_retention (máximo 30 dias).</p>`;
+      $("#rk").value = rk; $("#rk").onchange = () => { rk = $("#rk").value; load().catch((e) => toast(errText(e), "bad")); };
+      const tag = `${$("#pc").value.slice(0, 8)}`;
+      $("#csv1").onclick = () => download(`desempenho-${tag}-aparelhos.csv`, toCsv(s.by_device, ["subject", "model", "android", "ram_bucket", "app_version", "samples", "cpu_avg", "cpu_max", "pss_max_mb", "frames_dropped", "play_s", "decoder_hw", "decoder_sw", "failures", "last_at"]));
+      $("#csv2").onclick = () => download(`desempenho-${tag}-modelos.csv`, toCsv(s.by_model, ["model", "android", "ram_bucket", "devices", "samples", "first_frame_p50", "cpu_avg", "pss_max_mb", "ui_janky", "ui_frames", "frames_dropped", "play_s", "failures"]));
+      $("#csv3").onclick = () => download(`desempenho-${tag}-versoes.csv`, toCsv(s.by_version || [], ["app_version", "devices", "samples", "first_frame_p50", "zap_p50", "cpu_avg", "pss_max_mb", "ui_janky", "ui_frames", "frames_dropped", "play_s", "failures", "sessions"]));
+    };
+    ["#fm", "#fa", "#fv", "#fr"].forEach((id) => $(id).addEventListener("change", () => load().catch((e) => toast(errText(e), "bad"))));
+    $("#pc").addEventListener("change", () => { location.hash = `#/desempenho/${$("#pc").value}`; });
+    await load();
+  }
+  $("#pstop")?.addEventListener("click", async () => {
+    if (!await confirmDlg({ title: "Parar a monitorização", body: "Os lotes seguintes passam a ser recusados já, e as TVs deixam de recolher na verificação seguinte (no máximo 15 min).", ok: "Parar agora", danger: true })) return;
+    run(() => api("perf_stop", { id: active.id }), "Monitorização parada.");
+  });
+  $("#pnew")?.addEventListener("click", async () => {
+    const v = await dlgForm("Nova monitorização", `
+      <div class="field"><label>Aparelhos</label><select class="input" name="scope"><option value="all">Todos os aparelhos ativos (só os que aceitarem na TV)</option><option value="devices">Só os aparelhos indicados</option></select></div>
+      <div class="field"><label>Códigos dos aparelhos (só se escolheres aparelhos indicados; um por linha)</label><textarea class="input code" name="codes" rows="4" placeholder="AA:BB:CC:DD:EE:FF"></textarea></div>
+      <div class="field"><label>Duração</label><select class="input" name="hours">${Object.entries(PERF_DUR).map(([h, l]) => `<option value="${h}">${l}</option>`).join("")}</select></div>
+      <div class="field"><label>Nota (opcional)</label><input class="input" name="note" maxlength="200"></div>
+      <p class="faint" style="font-size:var(--t-sm)">Termina sozinha no fim do período. Cada cliente vê uma vez o pedido de consentimento na TV.</p>`, "Começar");
+    if (!v) return;
+    const codes = v.scope === "devices" ? v.codes.split(/[\s,;]+/).map(normCode).filter(Boolean) : [];
+    if (v.scope === "devices" && !codes.length) { toast("Indica pelo menos um código de aparelho.", "bad"); return; }
+    try {
+      const out = await api("perf_start", { scope: v.scope, hours: Number(v.hours), device_codes: codes, note: v.note || null });
+      toast("Monitorização iniciada.", "ok");
+      location.hash = `#/desempenho/${out.campaign.id}`;
+    } catch (e) { toast(e?.code === "unknown_devices" ? "Há códigos de aparelho que não existem." : errText(e), "bad"); }
+  });
+};
+
 V.auditoria = async () => {
   let cursor = null, q = "";
   $("#view").innerHTML = `<div class="toolbar"><input class="input grow" id="q" placeholder="Ação ou responsável"></div><div class="panel"><div id="l"></div><div class="body" id="m" hidden><button class="btn block" id="more3">Carregar mais</button></div></div>`;
@@ -669,7 +802,7 @@ V.conta = async () => {
       <p class="muted">Nestes browsers entras só com email e palavra-passe durante 90 dias. As ações sensíveis pedem sempre o código.</p>
       <div class="list-rows">${dev || `<p class="faint">Nenhum. Marca "Confiar neste dispositivo" ao pôr o código.</p>`}</div></div></div></div>`;
   $("#pw").onclick = async () => { if (await stepUp()) renderChangePassword(false); };
-  $("#rc").onclick = () => renderRecoveryCodes(false).catch((e) => toast(errText(e.code), "bad"));
+  $("#rc").onclick = () => renderRecoveryCodes(false).catch((e) => toast(errText(e), "bad"));
   $("#out3").onclick = async () => { await Auth.logout(); renderLogin(); };
   $$("[data-rev]").forEach((b) => b.onclick = async () => { if (d.devices.find((x) => x.id === b.dataset.rev)?.current) setDevice(""); run(() => api("trusted_revoke", { id: b.dataset.rev }), "Retirado."); });
   const all = $("#revall"); if (all) all.onclick = async () => { if (await confirmDlg({ title: "Retirar todos os dispositivos", body: "Em todos os browsers volta a ser pedido o código de 2 passos.", ok: "Retirar todos", danger: true })) { setDevice(""); run(() => api("trusted_revoke", { all: true }), "Retirados."); } };
@@ -683,5 +816,5 @@ i18nDom({ fr: { ...PARTNERS.fr, ...ADMIN.fr }, en: { ...PARTNERS.en, ...ADMIN.en
     history.replaceState(null, "", location.pathname);
     if (r) return recoveryFromLink().catch(() => renderLogin());
   }
-  boot().catch((e) => { Auth.clear(); renderLogin(e?.code ? errText(e.code) : ""); });
+  boot().catch((e) => { Auth.clear(); renderLogin(e?.code ? errText(e) : ""); });
 })();

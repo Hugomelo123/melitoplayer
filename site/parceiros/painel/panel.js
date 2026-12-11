@@ -1,8 +1,8 @@
 // MelitoPlayer Partners — painel único para parceiros principais, subs e Distributor.
 // Todas as permissões são validadas no servidor; aqui só se adapta a interface ao papel.
-import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, rid, skeleton, toast } from "/assets/core.js?v=f1d8273775";
-import { PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=46dd5d11eb";
-import * as V from "/assets/vault.js?v=a6eeef6871";
+import { $, $$, ApiError, Auth, busy, call, confirmDlg, debounce, emptyState, errText, errorState, esc, i18nDom, langSwitch, totpBlock, fmtDate, fmtMoney, fmtNum, icon, normCode, rid, skeleton, toast } from "/assets/core.js?v=6488700e43";
+import { PARTNERS, PATTERNS } from "/assets/i18n-panels.js?v=e8d9508061";
+import * as V from "/assets/vault.js?v=b245f8b60f";
 
 const root = $("#root");
 let ME = null;           // resposta de "me"
@@ -13,14 +13,14 @@ const vaultState = { data: null, vk: null, entries: [], shared: null, sharedKey:
 async function api(action, body = {}) {
   try { return await call("partner-api", { action, ...body }, { token: TOKEN }); }
   catch (e) {
-    if (e instanceof ApiError && [401].includes(e.status)) { Auth.clear(); location.hash = ""; renderLogin(errText(e.code)); }
+    if (e instanceof ApiError && [401].includes(e.status)) { Auth.clear(); location.hash = ""; renderLogin(errText(e)); }
     throw e;
   }
 }
 
 // ───────── entrada ─────────
 function renderLogin(msg = "") {
-  root.innerHTML = `<main class="login"><div class="card">
+  root.innerHTML = `<main class="login"><h1 class="sr-only">MelitoPlayer Partners</h1><div class="card">
     <a class="brand" href="/"><img src="/assets/img/simbolo-m-96.webp" alt="" width="37" height="32"><span>MelitoPlayer</span><span class="role">Partners</span></a>
     <form class="panel body grid" id="f-login" autocomplete="on">
       <h3>Entrar</h3>
@@ -29,9 +29,9 @@ function renderLogin(msg = "") {
       <div class="field"><label for="pw">Palavra-passe</label><div class="ifield">${icon("lock")}<input class="input" id="pw" type="password" autocomplete="current-password" required><button type="button" class="act" id="pweye" aria-label="Mostrar palavra-passe">${icon("eye")}</button></div></div>
       <label class="check"><input type="checkbox" id="rm"> Manter sessão neste dispositivo</label>
       <button class="btn primary block lg" id="go">Entrar</button>
-      <div class="row" style="justify-content:space-between"><a href="/conta/recuperar/">Esqueci-me da palavra-passe</a><button type="button" class="btn ghost sm" id="legacy">Tenho uma chave de acesso</button></div>
+      <div class="row" style="justify-content:space-between"><a class="tap" href="/conta/recuperar/">Esqueci-me da palavra-passe</a><button type="button" class="btn ghost sm" id="legacy">Tenho uma chave de acesso</button></div>
     </form>
-    <p class="faint" style="text-align:center;font-size:var(--t-xs)">Ainda não és parceiro? <a href="/parceiros/">Conhece o programa</a></p>
+    <p class="faint" style="text-align:center;font-size:var(--t-xs)">Ainda não és parceiro? <a class="tap" href="/parceiros/">Conhece o programa</a></p>
     ${langSwitch()}
   </div></main>`;
   $("#pweye").onclick = () => { const i = $("#pw"); const v = i.type === "password"; i.type = v ? "text" : "password"; $("#pweye").innerHTML = icon(v ? "eye-off" : "eye"); };
@@ -42,7 +42,7 @@ function renderLogin(msg = "") {
       const fs = (await Auth.factors(s.access).catch(() => [])).filter((f) => f.status === "verified");
       if (fs.length && Auth.aal(s.access) !== "aal2") return renderMfa(fs[0].id);
       await boot();
-    } catch (err) { renderLogin(err.status === 400 ? "Email ou palavra-passe errados." : errText(err.code)); }
+    } catch (err) { renderLogin(err.status === 400 ? "Email ou palavra-passe errados." : errText(err)); }
   };
   $("#legacy").onclick = () => {
     root.querySelector("#f-login").innerHTML = `<h3>Entrar com chave de acesso</h3>
@@ -52,12 +52,12 @@ function renderLogin(msg = "") {
     $("#f-login").onsubmit = async (e) => {
       e.preventDefault(); busy($("#go2"), true);
       Auth.save({ legacy: $("#key").value.trim() }, false);
-      try { await boot(); } catch (err) { Auth.clear(); renderLogin(errText(err.code)); }
+      try { await boot(); } catch (err) { Auth.clear(); renderLogin(errText(err)); }
     };
   };
 }
 function renderMfa(factorId) {
-  root.innerHTML = `<main class="login"><div class="card"><form class="panel body grid" id="f-mfa">
+  root.innerHTML = `<main class="login"><h1 class="sr-only">MelitoPlayer Partners</h1><div class="card"><form class="panel body grid" id="f-mfa">
     <h3>Verificação em 2 passos</h3><p class="muted">Escreve o código de 6 dígitos da tua aplicação de autenticação.</p>
     <div class="field"><label for="otp">Código</label><input class="input code" id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></div>
     <button class="btn primary block lg" id="go">Confirmar</button></form></div></main>`;
@@ -78,8 +78,8 @@ async function boot() {
     // recusa com 403 e o painel ficava em branco. Explica sem fechar a sessão (que pode ser a do Admin):
     // só sai se a pessoa escolher entrar com outra conta.
     if (e instanceof ApiError && e.status === 403) {
-      root.innerHTML = `<main class="login"><div class="card"><div class="panel body grid">
-        <div class="notice bad">${icon("circle-alert")}<span>${esc(errText(e.code))}</span></div>
+      root.innerHTML = `<main class="login"><h1 class="sr-only">MelitoPlayer Partners</h1><div class="card"><div class="panel body grid">
+        <div class="notice bad">${icon("circle-alert")}<span>${esc(errText(e))}</span></div>
         <button class="btn primary block" id="other">Entrar com outra conta</button>
         <a class="btn block" href="/admin/">Ir para o Admin</a>
         <a class="btn block" href="/parceiros/registo/">Tornar-me parceiro</a></div></div></main>`;
@@ -322,7 +322,7 @@ VIEWS.express = async (prefill) => {
     try {
       dev = await api("device_check", { device_code: code });
       $("#xdev").innerHTML = `${dev.status === "blocked" ? "<span class='badge bad'>bloqueado</span>" : dev.ownership === "yours" ? "<span class='badge ok'>teu cliente</span>" : dev.ownership === "free" ? "<span class='badge info'>disponível</span>" : "<span class='badge warn'>de outro parceiro</span>"} ${dev.can_receive_lists ? "" : "<span class='faint'>· a TV ainda não pode receber listas (app antiga)</span>"}`;
-    } catch (e) { $("#xdev").textContent = errText(e.code); }
+    } catch (e) { $("#xdev").textContent = errText(e); }
     paint();
   }, 350);
   $("#xc").oninput = check; if (prefill) check();
@@ -394,7 +394,7 @@ VIEWS.express = async (prefill) => {
         R.lic = { state: "ok", ends_at: r.ends_at, duplicate: r.duplicate };
       } catch (err) {
         if (err.code !== "network") sessionStorage.removeItem(key);
-        R.lic = { state: "bad", text: errText(err.code) + (err.code === "network" ? " Podes repetir: não será cobrado duas vezes." : "") };
+        R.lic = { state: "bad", text: errText(err) + (err.code === "network" ? " Podes repetir: não será cobrado duas vezes." : "") };
         if (R.list) R.list = null;
       }
       renderResult(); check();
@@ -439,7 +439,7 @@ async function sendList(code, pairKey, payload, onState) {
       if (["on_tv", "decrypt_failed", "config_failed", "expired"].includes(l.status)) break;
     }
   } catch (err) {
-    onState("error", errText(err.code));
+    onState("error", errText(err));
   }
 }
 
@@ -521,7 +521,7 @@ VIEWS.cliente = async (code) => {
     const reason = await confirmDlg({ title: "Anular ativação", body: `Os créditos voltam ao teu saldo e a licença volta ao estado anterior. Limite: ${ME.retraction?.max_per_30_days ?? 5} anulações em 30 dias.`, ok: "Anular", danger: true, input: { label: "Motivo", required: true, placeholder: "ex.: código errado" } });
     if (!reason) return;
     try { const res = await api("retract", { ledger_id: Number(b.dataset.rt), reason, request_id: rid() }); setBalance(res.credits); toast("Ativação anulada.", "ok"); route(); }
-    catch (err) { toast(errText(err.code), "bad"); }
+    catch (err) { toast(errText(err), "bad"); }
   });
 };
 
@@ -582,7 +582,7 @@ VIEWS.dns = async () => {
           await api("vault_init", { ...res.payload, label: deviceLabel() });
           vaultState.vk = res.vk; vaultState.data = null; route();
         };
-      } catch (e) { toast(errText(e.code), "bad"); busy(b, false); }
+      } catch (e) { toast(errText(e), "bad"); busy(b, false); }
     };
     return;
   }
@@ -656,7 +656,7 @@ async function saveEntry(e) {
   }
   const ciphertext = await V.encryptEntry(key, { name: e.name, url: e.url });
   try { await api("vault_entry_put", { entry_id: e.id, ciphertext, collection: shared ? "shared" : "private", key_version: version, is_default: !!e.is_default }); vaultState.data = null; route(); }
-  catch (err) { toast(errText(err.code), "bad"); }
+  catch (err) { toast(errText(err), "bad"); }
 }
 async function editEntry(e) {
   const d = document.createElement("dialog"); d.className = "dlg";
@@ -738,7 +738,7 @@ VIEWS.creditos = async () => {
       const r = await api("order_create", { credits: Number($("#oq").value), method, request_id: rid() });
       if (r.checkout_url) { location.href = r.checkout_url; return; }
       toast("Pedido criado. Faz a transferência e carrega em “Já paguei” com a referência.", "ok"); route();
-    } catch (err) { toast(errText(err.code), "bad"); busy(b, false); }
+    } catch (err) { toast(errText(err), "bad"); busy(b, false); }
   };
   $$("[data-paid]").forEach((b) => b.onclick = async () => { const ref = await confirmDlg({ title: "Indicar pagamento", body: "Escreve a referência da transferência. Os créditos entram quando o pagamento for validado.", ok: "Enviar", input: { label: "Referência", required: true } }); if (ref) { await api("order_mark_paid", { order_id: b.dataset.paid, reference: ref }); route(); } });
   $$("[data-cancel]").forEach((b) => b.onclick = async () => { if (await confirmDlg({ title: "Cancelar compra?", ok: "Cancelar compra", danger: true })) { await api("order_cancel", { order_id: b.dataset.cancel }); route(); } });
@@ -767,7 +767,7 @@ VIEWS.subs = async () => {
           const r = await api("sub_create", { name: $("#sn", d).value, code: $("#sc", d).value });
           await confirmDlg({ title: "Chave de acesso do sub", body: `Envia esta chave ao sub. Aparece só agora: ${r.key}`, ok: "Copiei" });
           route();
-        } catch (e) { toast(errText(e.code), "bad"); }
+        } catch (e) { toast(errText(e), "bad"); }
       }
       d.remove();
     });
@@ -776,7 +776,7 @@ VIEWS.subs = async () => {
     const v = await confirmDlg({ title: `Enviar créditos a ${b.dataset.n}`, body: `Saem do teu saldo (${ME.partner.credits}).`, ok: "Enviar", input: { label: "Quantidade", required: false } });
     const n = Number(v); if (!v || !Number.isInteger(n) || n < 1) return;
     try { const r = await api("sub_transfer", { sub_id: b.dataset.tx, amount: n, request_id: rid() }); setBalance(r.credits); toast(`${n} créditos enviados.`, "ok"); route(); }
-    catch (e) { toast(errText(e.code), "bad"); }
+    catch (e) { toast(errText(e), "bad"); }
   });
   $$("[data-st]").forEach((b) => b.onclick = async () => {
     const block = b.dataset.to === "blocked";
@@ -815,9 +815,9 @@ VIEWS.marca = async () => {
   $("#bf").onsubmit = async (e) => {
     e.preventDefault();
     try { await api("brand_update", { brand_name: $("#bn").value, brand_color: $("#bc").value, brand_secondary_color: $("#bc2").value, contact_whatsapp: $("#bw").value, support_contact: $("#bs").value, website: $("#bweb").value, brand_inherit: $("#bi").checked }); toast("Guardado.", "ok"); route(); }
-    catch (err) { toast(errText(err.code), "bad"); }
+    catch (err) { toast(errText(err), "bad"); }
   };
-  if ($("#bp")) $("#bp").onclick = async () => { try { await api("brand_publish", { publish: !b.brand_published }); toast(b.brand_published ? "Marca retirada das TVs." : "Marca publicada. As TVs atualizam na próxima verificação.", "ok"); route(); } catch (err) { toast(errText(err.code), "bad"); } };
+  if ($("#bp")) $("#bp").onclick = async () => { try { await api("brand_publish", { publish: !b.brand_published }); toast(b.brand_published ? "Marca retirada das TVs." : "Marca publicada. As TVs atualizam na próxima verificação.", "ok"); route(); } catch (err) { toast(errText(err), "bad"); } };
 };
 
 // ───────── Comunicações ─────────
@@ -840,7 +840,7 @@ VIEWS.mensagens = async () => {
   $("#mf").onsubmit = async (e) => {
     e.preventDefault();
     try { await api("message_send", { title: $("#mt").value, body: $("#mb").value, style, qr_url: $("#mq").value || undefined, starts_at: $("#m1").value ? new Date($("#m1").value).toISOString() : undefined, ends_at: $("#m2").value ? new Date($("#m2").value).toISOString() : undefined, include_network: !!$("#mn")?.checked }); toast("Mensagem enviada.", "ok"); route(); }
-    catch (err) { toast(errText(err.code), "bad"); }
+    catch (err) { toast(errText(err), "bad"); }
   };
   $$("[data-mc]").forEach((b) => b.onclick = async () => { await api("message_cancel", { message_id: b.dataset.mc }); toast("Cancelada. Sai das TVs na próxima verificação.", "ok"); route(); });
 };
@@ -903,9 +903,9 @@ VIEWS.conta = async () => {
         <input class="input code" id="otp" maxlength="6" inputmode="numeric" autocomplete="one-time-code"></div><footer><button class="btn ghost" value="cancel">Cancelar</button><button class="btn primary" value="ok">Confirmar</button></footer></form>`;
       document.body.append(d); d.showModal();
       d.addEventListener("close", async () => { if (d.returnValue === "ok") { try { await Auth.verifyTotp(Auth.get().access, f.id, $("#otp", d).value); toast("Verificação em 2 passos ativa.", "ok"); } catch { toast("Código errado.", "bad"); } } d.remove(); });
-    } catch (e) { toast(errText(e.code), "bad"); }
+    } catch (e) { toast(errText(e), "bad"); }
   };
 };
 
 i18nDom({ fr: PARTNERS.fr, en: PARTNERS.en }, PATTERNS);
-boot().catch((e) => { Auth.clear(); renderLogin(e?.code ? errText(e.code) : ""); });
+boot().catch((e) => { Auth.clear(); renderLogin(e?.code ? errText(e) : ""); });

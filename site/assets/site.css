@@ -169,7 +169,7 @@ details.faq p { color: var(--text-2); margin-top: 10px; }
 .foot-cols a { display: block; color: var(--text-2); font-size: var(--t-sm); padding: 5px 0; text-decoration: none; }
 .foot-cols a:hover { color: var(--text); }
 .foot-end { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); font-size: var(--t-sm); }
-.langs { display: flex; gap: 14px; } .langs a { color: var(--text-2); } .langs a[aria-current] { color: var(--text); font-weight: 600; }
+.langs { display: flex; gap: 6px; } .langs a { color: var(--text-2); display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; } .langs a[aria-current] { color: var(--text); font-weight: 600; }
 
 /* Portal */
 .lic { display: grid; gap: 14px; }
