@@ -4,7 +4,7 @@ import { $, $$, ApiError, Auth, busy, call, CFG, confirmDlg, errorState, errText
 import { publicInfo, t } from "/assets/site.js?v=4bf32b15ef";
 import { sealForTv, sodium } from "/assets/vault.js?v=b245f8b60f";
 
-const page = document.body.className.replace(/^pg-/, "");
+const page = (document.body.classList[0] || "").replace(/^pg-/, "");
 const qs = new URLSearchParams(location.search);
 // O código da TV pode vir em ?code= ou em #code= (o # nunca chega ao servidor nem aos registos). Depois de lido,
 // sai da barra de endereço: não fica no histórico, nos favoritos nem em ferramentas de análise.

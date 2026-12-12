@@ -19,6 +19,8 @@
 /fr/ativar/sucesso  /fr/activer/succes/  301
 /fr/listas/  /fr/listes/  301
 /fr/listas  /fr/listes/  301
+/fr/tv/listas/  /fr/tv/listes/  301
+/fr/tv/listas  /fr/tv/listes/  301
 /fr/transferir/  /fr/transferer/  301
 /fr/transferir  /fr/transferer/  301
 /fr/parceiros/  /fr/partenaires/  301
@@ -65,6 +67,8 @@
 /en/ativar/sucesso  /en/activate/success/  301
 /en/listas/  /en/playlists/  301
 /en/listas  /en/playlists/  301
+/en/tv/listas/  /en/tv/playlists/  301
+/en/tv/listas  /en/tv/playlists/  301
 /en/transferir/  /en/transfer/  301
 /en/transferir  /en/transfer/  301
 /en/parceiros/  /en/partners/  301
