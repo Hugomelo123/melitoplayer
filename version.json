@@ -1,8 +1,9 @@
 {
-  "versionCode": 29,
-  "versionName": "1.3.0",
-  "url": "melitoplayer.apk?v=29",
-  "sha256": "7e1d6c2828adaab2cca58b14ed671ab726165e7d09caeb5ffae7140a50a287f4",
+  "versionCode": 33,
+  "versionName": "2.0.3",
+  "rollout": 20,
+  "url": "melitoplayer.apk?v=33",
+  "sha256": "cfde9700e6b1d23a8145aa4c522b1b1f6911e09846d120085d563ca7ef094dbb",
   "notes": "Pequenas melhorias e correções.",
   "notes_pt": "Pequenas melhorias e correções.",
   "notes_en": "Small improvements and fixes.",
