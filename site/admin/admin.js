@@ -687,18 +687,53 @@ V.desempenho = async (arg) => {
        <select class="input" style="width:auto;flex:1 1 200px" id="fa" aria-label="Versão do Android"><option value="">Todas as versões do Android</option></select>
        <select class="input" style="width:auto;flex:1 1 200px" id="fv" aria-label="Versão da app"><option value="">Todas as versões da app</option></select>
        <select class="input" style="width:auto;flex:1 1 200px" id="fr" aria-label="RAM"><option value="">Toda a RAM</option></select>
+       <select class="input" style="width:auto;flex:1 1 200px" id="fp" aria-label="Período"><option value="">Todo o período</option><option value="24">Últimas 24 h</option><option value="72">Últimos 3 dias</option><option value="168">Últimos 7 dias</option><option value="720">Últimos 30 dias</option></select>
+       <select class="input" style="width:auto;flex:1 1 200px" id="fco" aria-label="Codec"><option value="">Todos os codecs</option></select>
+       <select class="input" style="width:auto;flex:1 1 200px" id="frs" aria-label="Resolução"><option value="">Todas as resoluções</option></select>
      </div><div id="pv" class="vgrid">${skeleton(6)}</div>`;
     let rk = "";
     const load = async () => {
-      const f = { campaign_id: $("#pc").value, model: $("#fm").value || null, android: $("#fa").value || null, version: $("#fv").value || null, ram: $("#fr").value || null };
+      const ph = Number($("#fp").value || 0);
+      const f = { campaign_id: $("#pc").value, model: $("#fm").value || null, android: $("#fa").value || null, version: $("#fv").value || null, ram: $("#fr").value || null, from: ph ? Date.now() - ph * 3600000 : null, to: null, codec: $("#fco").value || null, res: $("#frs").value || null };
       const s = await api("perf_stats", f);
       const fill = (id, vals, fmt = (x) => x) => { const el = $(id); const cur = el.value; el.innerHTML = el.options[0].outerHTML + vals.map((v) => `<option value="${esc(v)}" ${String(v) === cur ? "selected" : ""}>${esc(fmt(v))}</option>`).join(""); };
       fill("#fm", [...s.facets.models].sort()); fill("#fa", [...s.facets.androids].sort((a, b) => a - b), (v) => `Android API ${v}`);
       fill("#fv", [...s.facets.versions].sort()); fill("#fr", PERF_RAM.filter((x) => s.facets.rams.includes(x)));
+      fill("#fco", [...(s.facets.codecs || [])].sort()); fill("#frs", [...(s.facets.resolutions || [])].sort());
       const m = s.summary; const H = s.hist_percentiles || {}; const rl = s.reliability || {};
       if (!m.samples) { $("#pv").innerHTML = emptyState("cpu", "Ainda não chegaram dados com estes filtros. As TVs enviam um lote a cada 15 minutos."); return; }
       const fails = Number(m.crashes) + Number(m.native_crashes) + Number(m.anrs);
       const dropMin = Number(m.play_s) > 0 ? (Number(m.frames_dropped) / (Number(m.play_s) / 60)).toFixed(2) : "—";
+      // Comparação por versionCode (vc30/36/37): o versionName "2.0.0" é igual nas betas, por isso agrupar
+      // por app_version misturava-as. Métricas em linhas, versões em colunas, com percentis e tamanhos de amostra.
+      const verCmp = (() => {
+        const vers = (s.by_version || []).slice().sort((a, b) => Number(b.version_code || 0) - Number(a.version_code || 0));
+        if (!vers.length) return "";
+        const vlabel = (x) => x.version_code == null ? "s/ vc" : `vc${x.version_code}`;
+        const MIN_N = 30, MIN_PLAY_S = 120; // abaixo disto: amostra insuficiente -> "insuf.", nunca um número enganador
+        const insuf = `<span class="faint">insuf.</span>`;
+        const pp = (x, k) => { const h = x.pct && x.pct[k]; return (!h || !h.n || h.n < MIN_N) ? insuf : `${ms(h.p50)} / ${ms(h.p95)} / ${ms(h.p99)}`; };
+        const rows = [
+          ["Aparelhos · lotes", (x) => `${fmtNum(x.devices)} · ${fmtNum(x.samples)}`],
+          ["Tempo reproduzido", (x) => `${fmtNum(Math.round(Number(x.play_s) / 60))} min`],
+          ["CPU média / máx.", (x) => x.cpu_avg == null ? "—" : `${x.cpu_avg}% / ${x.cpu_max}%`],
+          ["RAM média / máx.", (x) => x.pss_avg_mb == null ? "—" : `${x.pss_avg_mb} / ${x.pss_max_mb} MB`],
+          [`Zapping p50/p95/p99`, (x) => `${pp(x, "zap_ms")} ${x.pct && x.pct.zap_ms && x.pct.zap_ms.n ? `<span class="faint">(n=${fmtNum(x.pct.zap_ms.n)})</span>` : ""}`],
+          ["1.ª imagem p50/p95", (x) => { const h = x.pct && x.pct.first_frame_ms; return (!h || !h.n || h.n < MIN_N) ? insuf : `${ms(h.p50)} / ${ms(h.p95)}`; }],
+          ["Perdidos / min", (x) => Number(x.play_s) >= MIN_PLAY_S ? (Number(x.frames_dropped) / (Number(x.play_s) / 60)).toFixed(2) : insuf],
+          ["Rebuffer (tempo/reprod.)", (x) => Number(x.play_s) >= MIN_PLAY_S ? `${(Number(x.rebuffer_ms) / (Number(x.play_s) * 1000) * 100).toFixed(2)}%` : insuf],
+          [`Descodificação HW <span class='faint'>(eventos)</span>`, (x) => { const t = Number(x.decoder_hw) + Number(x.decoder_sw); return t >= MIN_N ? `${pctOf(x.decoder_hw, t)} <span class="faint">(${fmtNum(t)})</span>` : insuf; }],
+          ["Jank navegação", (x) => Number(x.ui_frames_nav) >= MIN_N ? `${pctOf(x.ui_janky_nav, x.ui_frames_nav)} <span class="faint">(${fmtNum(Number(x.ui_frames_nav))})</span>` : insuf],
+          ["Jank reprodução", (x) => Number(x.ui_frames_play) >= MIN_N ? `${pctOf(x.ui_janky_play, x.ui_frames_play)} <span class="faint">(${fmtNum(Number(x.ui_frames_play))})</span>` : insuf],
+          ["Crashes / ANR", (x) => `${fmtNum(Number(x.crashes) + Number(x.native_crashes))} / ${x.full_measure ? fmtNum(x.anrs) : "n/d"}`],
+          ["Sessões", (x) => Number(x.sessions) ? fmtNum(x.sessions) : "—"],
+        ];
+        const head = `<th>Métrica</th>` + vers.map((x) => `<th class="num">${vlabel(x)}<div class="faint" style="font-weight:400">${esc((Array.isArray(x.build_types) ? x.build_types.join("/") : "") || x.app_version || "")}</div></th>`).join("");
+        const body = rows.map(([lab, fn]) => `<tr><td>${lab}</td>${vers.map((x) => `<td class="num">${fn(x)}</td>`).join("")}</tr>`).join("");
+        return `<div class="panel"><header><h3>Comparação por versionCode</h3><span class="faint">vc30/36/37 separadas — o versionName "2.0.0" é igual nas betas</span></header>
+         <div class="table-wrap"><table class="t"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+         <p class="faint" style="font-size:var(--t-sm)">Percentis (p50/p95/p99) agregados dos histogramas completos (±5 %), nunca média de percentis. Perdidos/min e rebuffer normalizados pelo tempo de reprodução. Descodificação = % de <strong>eventos</strong> de inicialização HW/SW, não % de tempo reproduzido em HW (a telemetria atual não o mede). "n/d" = Android 6-10 não mede ANR (ausência ≠ zero). "insuf." = menos de ${MIN_N} medições. CPU é da janela toda, não só da reprodução.</p></div>`;
+      })();
       $("#pv").innerHTML = `
        <div class="stats">${stat("monitor", fmtNum(m.devices), "Aparelhos com dados")}${stat("cpu", m.cpu_avg == null ? "—" : `${m.cpu_avg} % / ${m.cpu_max} %`, "CPU da app: média / máx. (% de 1 núcleo)")}
          ${stat("hard-drive", m.pss_avg_mb == null ? "—" : `${m.pss_avg_mb} / ${m.pss_max_mb} MB`, "RAM da app: média / máx.")}${stat("triangle-alert", fmtNum(fails), `Crashes ${fmtNum(Number(m.crashes) + Number(m.native_crashes))} · ANR ${fmtNum(m.anrs)}`)}</div>
@@ -715,7 +750,7 @@ V.desempenho = async (arg) => {
         <div class="panel"><header><h3>RAM média da app por hora</h3></header><div class="body">${lineChart(s.series.map((x) => Number(x.pss_avg_mb || 0)), "RAM média por hora", " MB")}</div></div></div>
        <div class="split">
         <div class="panel"><header><h3>Fluidez da interface</h3><span class="faint">Android 7+</span></header><div class="body">
-          <p>Quadros lentos (acima de 1,5 × o tempo de um quadro): <strong>${pctOf(m.ui_janky, m.ui_frames)}</strong>; muito lentos (acima de 50 ms): <strong>${pctOf(m.ui_slow, m.ui_frames)}</strong>, em ${fmtNum(Number(m.ui_frames))} quadros desenhados.</p>
+          <p>Quadros lentos na <strong>navegação</strong> (o que o utilizador sente): <strong>${pctOf(m.ui_janky_nav, m.ui_frames_nav)}</strong> em ${fmtNum(Number(m.ui_frames_nav))} quadros. Global, todos os estados juntos (inclui a reprodução, que quase não se vê): ${pctOf(m.ui_janky, m.ui_frames)} em ${fmtNum(Number(m.ui_frames))}. Amostras antigas não têm a divisão por estado.</p>
           ${lineChart(s.series.map((x) => Number(x.ui_frames) > 0 ? Math.round(1000 * Number(x.ui_janky) / Number(x.ui_frames)) / 10 : 0), "Quadros lentos por hora", " %")}</div></div>
         <div class="panel"><header><h3>Reprodução</h3></header><div class="body">
           <p>${fmtNum(Math.round(Number(m.play_s) / 60))} min reproduzidos · <strong>${fmtNum(Number(m.frames_dropped))}</strong> fotogramas perdidos (${dropMin} por minuto).</p>
@@ -724,10 +759,9 @@ V.desempenho = async (arg) => {
        <div class="split">
         <div class="panel"><header><h3>Resolução, codec e bitrate</h3></header>${s.video.length ? `<div class="table-wrap"><table class="t"><thead><tr><th>Resolução</th><th>Codec</th><th class="num">Vezes</th><th class="num">Bitrate médio</th></tr></thead><tbody>${s.video.map((v) => `<tr><td class="mono">${esc(v.res)}</td><td>${esc(v.codec)}</td><td class="num">${fmtNum(v.n)}</td><td class="num">${v.kbps_avg == null ? "—" : `${fmtNum(Number(v.kbps_avg))} kbit/s`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="body faint">Sem reproduções.</div>`}</div>
         <div class="panel"><header><h3>Erros técnicos</h3></header>${s.errors.length ? `<div class="table-wrap"><table class="t"><tbody>${s.errors.map((e) => `<tr><td class="mono" style="font-size:var(--t-xs)">${esc(e.code)}</td><td class="num">${fmtNum(e.n)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="body faint">Sem erros.</div>`}</div></div>
-       <div class="panel"><header><h3>Por versão da app</h3></header><div class="table-wrap"><table class="t cards"><thead><tr><th>Versão</th><th class="num">Aparelhos</th><th class="num">1.ª imagem p50</th><th class="num">Troca p50</th><th class="num">CPU média</th><th class="num">RAM máx.</th><th class="num">Quadros lentos</th><th class="num">Perdidos/min</th><th class="num">Falhas / sessões</th></tr></thead><tbody>
-         ${(s.by_version || []).map((x) => `<tr><td class="mono">${esc(x.app_version || "?")}</td><td class="num">${fmtNum(x.devices)}</td><td class="num">${ms(x.first_frame_p50)}</td><td class="num">${ms(x.zap_p50)}</td><td class="num">${x.cpu_avg == null ? "—" : `${x.cpu_avg} %`}</td><td class="num">${x.pss_max_mb == null ? "—" : `${x.pss_max_mb} MB`}</td><td class="num">${pctOf(x.ui_janky, x.ui_frames)}</td><td class="num">${Number(x.play_s) > 0 ? (Number(x.frames_dropped) / (Number(x.play_s) / 60)).toFixed(2) : "—"}</td><td class="num">${fmtNum(x.failures)} / ${Number(x.sessions) ? fmtNum(x.sessions) : "—"}</td></tr>`).join("")}</tbody></table></div></div>
-       <div class="panel"><header><h3>Por modelo</h3><select class="input" style="width:auto" id="rk" aria-label="Ordenar"><option value="">Mais aparelhos</option>${Object.entries(RANK).map(([k, [l]]) => `<option value="${k}">Piores: ${esc(l)}</option>`).join("")}</select></header><div class="table-wrap"><table class="t cards"><thead><tr><th>Modelo</th><th>Android</th><th>RAM</th><th class="num">Aparelhos</th><th class="num">1.ª imagem p50</th><th class="num">CPU média</th><th class="num">RAM máx.</th><th class="num">Quadros lentos</th><th class="num">Perdidos/min</th><th class="num">Falhas</th></tr></thead><tbody>
-         ${(rk && RANK[rk] ? [...s.by_model].sort((a, b) => RANK[rk][1](b) - RANK[rk][1](a)) : s.by_model).map((x) => `<tr><td>${esc(x.model || "?")}</td><td>${esc(x.android ?? "?")}</td><td>${esc(x.ram_bucket)}</td><td class="num">${fmtNum(x.devices)}</td><td class="num">${ms(x.first_frame_p50)}</td><td class="num">${x.cpu_avg == null ? "—" : `${x.cpu_avg} %`}</td><td class="num">${x.pss_max_mb == null ? "—" : `${x.pss_max_mb} MB`}</td><td class="num">${pctOf(x.ui_janky, x.ui_frames)}</td><td class="num">${Number(x.play_s) > 0 ? (Number(x.frames_dropped) / (Number(x.play_s) / 60)).toFixed(2) : "—"}</td><td class="num">${fmtNum(x.failures)}</td></tr>`).join("")}</tbody></table></div></div>
+       ${verCmp}
+       <div class="panel"><header><h3>Por modelo</h3><select class="input" style="width:auto" id="rk" aria-label="Ordenar"><option value="">Mais aparelhos</option>${Object.entries(RANK).map(([k, [l]]) => `<option value="${k}">Piores: ${esc(l)}</option>`).join("")}</select></header><div class="table-wrap"><table class="t cards"><thead><tr><th>Modelo</th><th>Android</th><th>RAM</th><th class="num">Aparelhos</th><th class="num">1.ª imagem p50</th><th class="num">CPU média</th><th class="num">RAM máx.</th><th class="num">Lentos (nav.)</th><th class="num">Perdidos/min</th><th class="num">Falhas</th></tr></thead><tbody>
+         ${(rk && RANK[rk] ? [...s.by_model].sort((a, b) => RANK[rk][1](b) - RANK[rk][1](a)) : s.by_model).map((x) => `<tr><td>${esc(x.model || "?")}</td><td>${esc(x.android ?? "?")}</td><td>${esc(x.ram_bucket)}</td><td class="num">${fmtNum(x.devices)}</td><td class="num">${ms(x.first_frame_p50)}</td><td class="num">${x.cpu_avg == null ? "—" : `${x.cpu_avg} %`}</td><td class="num">${x.pss_max_mb == null ? "—" : `${x.pss_max_mb} MB`}</td><td class="num">${pctOf(Number(x.ui_frames_nav) > 0 ? x.ui_janky_nav : x.ui_janky, Number(x.ui_frames_nav) > 0 ? x.ui_frames_nav : x.ui_frames)}</td><td class="num">${Number(x.play_s) > 0 ? (Number(x.frames_dropped) / (Number(x.play_s) / 60)).toFixed(2) : "—"}</td><td class="num">${fmtNum(x.failures)}</td></tr>`).join("")}</tbody></table></div></div>
        <div class="panel"><header><h3>Por aparelho</h3><span class="faint">Pseudónimo diferente em cada monitorização (não é o código do aparelho)</span></header><div class="table-wrap"><table class="t cards"><thead><tr><th>Aparelho</th><th>Modelo</th><th>Android</th><th>RAM</th><th>Versão</th><th class="num">CPU média / máx.</th><th class="num">RAM máx.</th><th class="num">Descodificação SW</th><th class="num">Falhas</th><th>Último lote</th></tr></thead><tbody>
          ${s.by_device.map((x) => `<tr><td class="mono">${esc(x.subject.slice(0, 8))}</td><td>${esc(x.model || "?")}</td><td>${esc(x.android ?? "?")}</td><td>${esc(x.ram_bucket)}</td><td class="mono">${esc(x.app_version || "?")}</td><td class="num">${x.cpu_avg == null ? "—" : `${x.cpu_avg} % / ${x.cpu_max} %`}</td><td class="num">${x.pss_max_mb == null ? "—" : `${x.pss_max_mb} MB`}</td><td class="num">${pctOf(x.decoder_sw, Number(x.decoder_sw) + Number(x.decoder_hw))}</td><td class="num">${fmtNum(x.failures)}</td><td class="faint">${fmtDate(x.last_at, true)}</td></tr>`).join("")}</tbody></table></div></div>
        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn" id="csv1">${icon("download", "sm")}CSV por aparelho</button><button class="btn" id="csv2">${icon("download", "sm")}CSV por modelo</button><button class="btn" id="csv3">${icon("download", "sm")}CSV por versão</button></div>
@@ -735,10 +769,10 @@ V.desempenho = async (arg) => {
       $("#rk").value = rk; $("#rk").onchange = () => { rk = $("#rk").value; load().catch((e) => toast(errText(e), "bad")); };
       const tag = `${$("#pc").value.slice(0, 8)}`;
       $("#csv1").onclick = () => download(`desempenho-${tag}-aparelhos.csv`, toCsv(s.by_device, ["subject", "model", "android", "ram_bucket", "app_version", "samples", "cpu_avg", "cpu_max", "pss_max_mb", "frames_dropped", "play_s", "decoder_hw", "decoder_sw", "failures", "last_at"]));
-      $("#csv2").onclick = () => download(`desempenho-${tag}-modelos.csv`, toCsv(s.by_model, ["model", "android", "ram_bucket", "devices", "samples", "first_frame_p50", "cpu_avg", "pss_max_mb", "ui_janky", "ui_frames", "frames_dropped", "play_s", "failures"]));
-      $("#csv3").onclick = () => download(`desempenho-${tag}-versoes.csv`, toCsv(s.by_version || [], ["app_version", "devices", "samples", "first_frame_p50", "zap_p50", "cpu_avg", "pss_max_mb", "ui_janky", "ui_frames", "frames_dropped", "play_s", "failures", "sessions"]));
+      $("#csv2").onclick = () => download(`desempenho-${tag}-modelos.csv`, toCsv(s.by_model, ["model", "android", "ram_bucket", "devices", "samples", "first_frame_p50", "cpu_avg", "pss_max_mb", "ui_janky", "ui_frames", "ui_janky_nav", "ui_frames_nav", "frames_dropped", "play_s", "failures"]));
+      $("#csv3").onclick = () => download(`desempenho-${tag}-versoes.csv`, toCsv((s.by_version || []).map((v) => ({ version_code: v.version_code, app_version: v.app_version, build_types: Array.isArray(v.build_types) ? v.build_types.join("|") : v.build_types, devices: v.devices, samples: v.samples, play_s: v.play_s, cpu_avg: v.cpu_avg, cpu_max: v.cpu_max, pss_avg_mb: v.pss_avg_mb, pss_max_mb: v.pss_max_mb, zap_p50: v.pct?.zap_ms?.p50, zap_p95: v.pct?.zap_ms?.p95, zap_p99: v.pct?.zap_ms?.p99, first_frame_p50: v.pct?.first_frame_ms?.p50, first_frame_p95: v.pct?.first_frame_ms?.p95, frames_dropped: v.frames_dropped, rebuffers: v.rebuffers, rebuffer_ms: v.rebuffer_ms, decoder_hw: v.decoder_hw, decoder_sw: v.decoder_sw, ui_janky_nav: v.ui_janky_nav, ui_frames_nav: v.ui_frames_nav, ui_janky_play: v.ui_janky_play, ui_frames_play: v.ui_frames_play, crashes: v.crashes, native_crashes: v.native_crashes, anrs: v.anrs, sessions: v.sessions })), ["version_code", "app_version", "build_types", "devices", "samples", "play_s", "cpu_avg", "cpu_max", "pss_avg_mb", "pss_max_mb", "zap_p50", "zap_p95", "zap_p99", "first_frame_p50", "first_frame_p95", "frames_dropped", "rebuffers", "rebuffer_ms", "decoder_hw", "decoder_sw", "ui_janky_nav", "ui_frames_nav", "ui_janky_play", "ui_frames_play", "crashes", "native_crashes", "anrs", "sessions"]));
     };
-    ["#fm", "#fa", "#fv", "#fr"].forEach((id) => $(id).addEventListener("change", () => load().catch((e) => toast(errText(e), "bad"))));
+    ["#fm", "#fa", "#fv", "#fr", "#fp", "#fco", "#frs"].forEach((id) => $(id).addEventListener("change", () => load().catch((e) => toast(errText(e), "bad"))));
     $("#pc").addEventListener("change", () => { location.hash = `#/desempenho/${$("#pc").value}`; });
     await load();
   }
