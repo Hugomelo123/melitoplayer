@@ -720,6 +720,7 @@ V.desempenho = async (arg) => {
           ["RAM média / máx.", (x) => x.pss_avg_mb == null ? "—" : `${x.pss_avg_mb} / ${x.pss_max_mb} MB`],
           [`Zapping p50/p95/p99`, (x) => `${pp(x, "zap_ms")} ${x.pct && x.pct.zap_ms && x.pct.zap_ms.n ? `<span class="faint">(n=${fmtNum(x.pct.zap_ms.n)})</span>` : ""}`],
           ["1.ª imagem p50/p95", (x) => { const h = x.pct && x.pct.first_frame_ms; return (!h || !h.n || h.n < MIN_N) ? insuf : `${ms(h.p50)} / ${ms(h.p95)}`; }],
+          [`Quadro de navegação p50/p95/p99`, (x) => `${pp(x, "ui_nav_frame_ms")} ${x.pct && x.pct.ui_nav_frame_ms && x.pct.ui_nav_frame_ms.n ? `<span class="faint">(n=${fmtNum(x.pct.ui_nav_frame_ms.n)})</span>` : ""}`],
           ["Perdidos / min", (x) => Number(x.play_s) >= MIN_PLAY_S ? (Number(x.frames_dropped) / (Number(x.play_s) / 60)).toFixed(2) : insuf],
           ["Rebuffer (tempo/reprod.)", (x) => Number(x.play_s) >= MIN_PLAY_S ? `${(Number(x.rebuffer_ms) / (Number(x.play_s) * 1000) * 100).toFixed(2)}%` : insuf],
           [`Descodificação HW <span class='faint'>(eventos)</span>`, (x) => { const t = Number(x.decoder_hw) + Number(x.decoder_sw); return t >= MIN_N ? `${pctOf(x.decoder_hw, t)} <span class="faint">(${fmtNum(t)})</span>` : insuf; }],
