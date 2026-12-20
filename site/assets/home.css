@@ -204,3 +204,102 @@
   .home .platforms-inner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 6px; justify-items: center; }
   .home .platforms-inner a { font-size: 11px; gap: 5px; flex-direction: column; white-space: nowrap; }
 }
+
+/* ───────── Movimento da página inicial (home.js) ───────── */
+/* A TV que cresce com o scroll. Sem JavaScript, ou com as animações desligadas no sistema,
+   fica o topo de hoje: texto à esquerda, fotografia à direita, parado. */
+.h-hero.story { overflow: clip; }
+.story .stage { position: relative; display: grid; align-content: center; }
+.story .room-slot { grid-area: art; position: relative; align-self: center; aspect-ratio: 1600 / 852; margin-inline-end: calc(-1 * var(--gutter)); min-width: 0; }
+.story .room { position: relative; width: 100%; aspect-ratio: 1600 / 852; transform-origin: 0 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 94%, transparent 100%), linear-gradient(0deg, transparent 0, #000 14%, #000 94%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 94%, transparent 100%), linear-gradient(0deg, transparent 0, #000 14%, #000 94%, transparent 100%);
+  mask-composite: intersect; }
+.story .room-photo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.story .room-dim { position: absolute; inset: 0; background: #04070e; opacity: 0; }
+.story .room-screen { position: absolute; left: 14.9438%; top: 13.0516%; width: 70.175%; height: 74.1315%; overflow: hidden; border-radius: 2px; }
+.story .room-screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .32s ease-out; }
+.story .room-screen img.is-on { opacity: 1; }
+.story .room-screen::after { content: ''; position: absolute; inset: 0; background: linear-gradient(118deg, transparent 58%, rgba(255, 255, 255, .04) 72%, transparent 86%); }
+.story .chapters, .story .scroll-hint { display: none; }
+
+/* Com movimento: a secção fica alta, o palco fica preso por baixo do cabeçalho. */
+.story.is-live { height: calc(var(--stage-h, 100vh) * 5.1); }
+.story.is-live .stage { position: sticky; top: var(--head-h, 74px); height: var(--stage-h, 100vh); overflow: clip; }
+.story.is-live .room { position: absolute; left: 0; top: 0; }
+.story.is-live .hero-copy, .story.is-live .hero-actions { opacity: var(--copy-o, 1); transform: translate3d(0, var(--copy-y, 0), 0); }
+.story.is-live.is-zoomed .hero-copy, .story.is-live.is-zoomed .hero-actions { visibility: hidden; }
+
+.story.is-live .chapters { display: block; position: absolute; z-index: 3; left: var(--cap-x, 0); top: var(--cap-y, 0); width: var(--cap-w, 320px);
+  opacity: 0; transform: translate3d(0, 14px, 0); transition: opacity .35s ease, transform .45s cubic-bezier(.2, .7, .2, 1); pointer-events: none; }
+.story.is-live.is-zoomed .chapters { opacity: 1; transform: none; pointer-events: auto; }
+.story .chapter-stack { display: grid; }
+.story .chapter { grid-area: 1 / 1; opacity: 0; transform: translate3d(0, 12px, 0); transition: opacity .3s ease, transform .4s cubic-bezier(.2, .7, .2, 1); }
+.story .chapter.is-on { opacity: 1; transform: none; }
+.story .chapter h2 { font-size: clamp(34px, 3.6vw, 56px); line-height: 1.02; letter-spacing: -.035em; font-weight: 700; margin: 0; }
+.story .chapter p { margin: 16px 0 0; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.45; color: #c9d2e0; max-width: 30ch; }
+
+.story .rail { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 34px; }
+.story .rail button { appearance: none; border: 0; background: none; padding: 12px 0 6px; cursor: pointer; position: relative;
+  font: 500 13px/1 var(--font, inherit); color: #8794aa; text-align: start; transition: color .2s ease; }
+.story .rail button::before, .story .rail .fill { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; border-radius: 3px; background: #26334a; }
+.story .rail .fill { background: var(--hcyan, #16baf4); transform-origin: 0 50%; transform: scaleX(var(--f, 0)); }
+:root[dir='rtl'] .story .rail .fill { transform-origin: 100% 50%; }
+.story .rail button[aria-current='true'], .story .rail button:hover { color: #f5f7fb; }
+.story .rail button:focus-visible { outline: 3px solid #61ceff; outline-offset: 4px; border-radius: 4px; }
+
+.story.is-live .scroll-hint { display: flex; position: absolute; left: 0; right: 0; bottom: 22px; z-index: 3; margin: 0; justify-content: center; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; color: #a9b5c8; opacity: var(--copy-o, 1); pointer-events: none; }
+.story .scroll-hint svg { animation: story-nudge 1.8s ease-in-out infinite; }
+@keyframes story-nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(4px); } }
+
+@media (max-width: 767px) {
+  .story .room-slot { margin: 0 calc(-1 * var(--gutter)); }
+  .story .chapter h2 { font-size: 34px; }
+  .story .chapter p { margin-top: 10px; font-size: 16px; max-width: none; }
+  .story .rail { margin-top: 22px; }
+  .story.is-live .scroll-hint { bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .story .scroll-hint svg { animation: none; } }
+
+/* Movimento no resto da página. Tudo responde a uma ação da pessoa ou acontece uma única vez.
+   Com as animações desligadas no sistema nada disto corre. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Cabeçalho: encolhe ao descer. */
+  .site-head .wrap { transition: height .25s ease; }
+  .site-head .brand img { transition: width .25s ease; }
+  .site-head.is-compact .wrap { height: 56px; }
+  .site-head.is-compact .brand img { width: 34px; }
+
+  /* "Tudo o que precisas": o cartão reage ao rato ou ao dedo. */
+  .features-grid article { position: relative; border-radius: 12px; transition: transform .25s cubic-bezier(.2, .7, .2, 1), background .25s ease; }
+  .features-grid .hi { transition: transform .3s cubic-bezier(.2, .7, .2, 1), color .25s ease, filter .25s ease; }
+  .features-grid article:active { background: #101b2c; }
+  .features-grid article:active .hi { color: #5fd0ff; transform: scale(1.12); }
+  @media (hover: hover) {
+    .features-grid article:hover { transform: translateY(-4px); background: linear-gradient(180deg, #101b2c, transparent); }
+    .features-grid article:hover .hi { color: #5fd0ff; transform: scale(1.12); filter: drop-shadow(0 0 10px rgba(63, 169, 255, .55)); }
+  }
+
+  /* Preço anual: um realce, uma vez, quando entra no ecrã. */
+  .price.featured.is-in { animation: price-glow 1.6s ease-out 1; }
+  @keyframes price-glow {
+    0% { box-shadow: 0 0 0 0 rgba(57, 171, 255, 0); }
+    35% { box-shadow: 0 0 0 1px rgba(57, 171, 255, .8), 0 0 42px 0 rgba(57, 171, 255, .35); }
+    100% { box-shadow: 0 0 0 0 rgba(57, 171, 255, 0); }
+  }
+
+  /* Parceiros: os níveis sobem em sequência, do mais baixo ao mais alto. */
+  .partner-grid.will-rise > * { opacity: 0; transform: translateY(22px); }
+  .partner-grid.will-rise.is-in > * { opacity: 1; transform: none; transition: opacity .45s ease, transform .55s cubic-bezier(.2, .7, .2, 1); }
+  .partner-grid.is-in > :nth-child(2) { transition-delay: .09s; }
+  .partner-grid.is-in > :nth-child(3) { transition-delay: .18s; }
+  .partner-grid.is-in > :nth-child(4) { transition-delay: .27s; }
+  .partner-grid.is-in > :nth-child(5) { transition-delay: .36s; }
+
+  /* Perguntas frequentes: abrir e fechar a deslizar (nos navegadores que já o permitem). */
+  .faq-items { interpolate-size: allow-keywords; }
+  .faq-items details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .3s ease, opacity .3s ease, content-visibility .3s allow-discrete; }
+  .faq-items details[open]::details-content { height: auto; opacity: 1; }
+}
