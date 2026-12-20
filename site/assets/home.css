@@ -225,8 +225,11 @@
 .story .chapters, .story .scroll-hint { display: none; }
 
 /* Com movimento: a secção fica alta, o palco fica preso por baixo do cabeçalho. */
-.story.is-live { height: calc(var(--stage-h, 100vh) * 5.1); }
-.story.is-live .stage { position: sticky; top: var(--head-h, 74px); height: var(--stage-h, 100vh); overflow: clip; }
+/* 57px = cabeçalho já encolhido. svh: não muda com a barra do navegador do telemóvel. */
+.story { --stage-h: calc(100vh - 57px); }
+@supports (height: 100svh) { .story { --stage-h: calc(100svh - 57px); } }
+.story.is-live { height: calc(var(--stage-h) * 5.1); }
+.story.is-live .stage { position: sticky; top: 57px; height: var(--stage-h); min-height: 420px; overflow: clip; }
 .story.is-live .room { position: absolute; left: 0; top: 0; }
 .story.is-live .hero-copy, .story.is-live .hero-actions { opacity: var(--copy-o, 1); transform: translate3d(0, var(--copy-y, 0), 0); }
 .story.is-live.is-zoomed .hero-copy, .story.is-live.is-zoomed .hero-actions { visibility: hidden; }

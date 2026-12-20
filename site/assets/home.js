@@ -27,10 +27,9 @@
   story.classList.add('is-live');
 
   function measure() {
-    var headH = head ? head.offsetHeight : 0;
-    var sh = Math.max(420, window.innerHeight - headH);
-    story.style.setProperty('--head-h', headH + 'px');
-    story.style.setProperty('--stage-h', sh + 'px');
+    // As alturas vêm do CSS (100svh menos o cabeçalho já encolhido): não mudam quando a barra do navegador
+    // do telemóvel aparece ou desaparece, nem quando o cabeçalho encolhe. Se mudassem, a página saltava mais abaixo.
+    var sh = stage.offsetHeight;
     room.style.transform = 'none'; room.style.width = '';
     var st = stage.getBoundingClientRect(), sl = slot.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
     var sw = st.width, mobile = sw < 768, rtl = getComputedStyle(story).direction === 'rtl';
@@ -61,10 +60,9 @@
   }
 
   function progress() {
-    var r = story.getBoundingClientRect();
-    var headH = head ? head.offsetHeight : 0;
     var span = story.offsetHeight - stage.offsetHeight;
-    return span > 0 ? Math.min(1, Math.max(0, (headH - r.top) / span)) : 0;
+    var top = parseFloat(getComputedStyle(stage).top) || 0;
+    return span > 0 ? Math.min(1, Math.max(0, (top - story.getBoundingClientRect().top) / span)) : 0;
   }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
@@ -97,15 +95,19 @@
   for (var t = 0; t < tabs.length; t++) (function (i) {
     tabs[i].addEventListener('click', function () {
       var span = story.offsetHeight - stage.offsetHeight;
-      var top = story.getBoundingClientRect().top + window.pageYOffset - (head ? head.offsetHeight : 0);
+      var top = story.getBoundingClientRect().top + window.pageYOffset - (parseFloat(getComputedStyle(stage).top) || 0);
       window.scrollTo({ top: top + span * (Z + C * (i + 0.35)), behavior: 'smooth' });
     });
   })(t);
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', measure);
+  var lastW = window.innerWidth, lastH = window.innerHeight;
+  window.addEventListener('resize', function () {
+    var w = window.innerWidth, h = window.innerHeight;
+    if (w === lastW && Math.abs(h - lastH) < 120) return;
+    lastW = w; lastH = h; measure();
+  });
   window.addEventListener('load', measure);
-  if (head && 'ResizeObserver' in window) new ResizeObserver(function () { measure(); }).observe(head);   // o cabeçalho encolhe ao descer
   measure();
 })();
 
